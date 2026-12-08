@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Massbim Dev Lab — Blog Teknis &amp; Panduan API</title>
+    <link>https://lab.massbim.my.id/blog</link>
+    <description>Panduan interaktif REST API, HTTP, keamanan OWASP, dan pola keandalan produksi dalam Bahasa Indonesia.</description>
+    <language>id</language>
+  </channel>
+</rss>

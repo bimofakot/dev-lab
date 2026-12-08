@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Diskusi & Tanya Jawab (GitHub Discussions)
+    url: https://github.com/bimofakot/dev-lab/discussions
+    about: Tanya seputar materi REST API, HTTP, atau ide fitur baru di Discussions

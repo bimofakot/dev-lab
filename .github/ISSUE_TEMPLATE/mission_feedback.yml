@@ -1,0 +1,19 @@
+name: Masukan Materi, Misi, atau Artikel Blog
+description: Usulkan perbaikan penjelasan, kasus uji baru, atau koreksi typo kurikulum
+title: "[Materi] "
+labels: ["curriculum", "good first issue"]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Kode Misi / Slug Artikel
+      placeholder: Misalnya misi-2.5 atau panduan-bab-4-auth-dan-token
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Usulan Perbaikan atau Tambahan
+      description: Bagian mana yang terasa membingungkan atau bisa ditingkatkan?
+    validations:
+      required: true

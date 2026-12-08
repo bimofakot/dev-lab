@@ -1,0 +1,33 @@
+name: Laporan Bug / Kendala Teknis
+description: Laporkan bug tampilan, error simulator, atau masalah aksesibilitas di dev-lab
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Terima kasih telah membantu meningkatkan kualitas **dev-lab**!
+  - type: textarea
+    id: description
+    attributes:
+      label: Deskripsi Kendala
+      description: Jelaskan secara singkat apa yang terjadi dan hasil yang seharusnya muncul.
+    validations:
+      required: true
+  - type: input
+    id: route
+    attributes:
+      label: Halaman / Rute Terkait
+      placeholder: Misalnya /track/rest-api/mission/cursor-pagination atau /sandbox
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Mengulang (Steps to Reproduce)
+      placeholder: |
+        1. Buka halaman ...
+        2. Kirim request dengan ...
+        3. Muncul pesan/perilaku ...
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & Ukuran Layar
+      placeholder: Misalnya Chrome 131 · Desktop 1440px / Mobile 390px

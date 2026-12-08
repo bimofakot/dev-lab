@@ -1,0 +1,6 @@
+{
+  "name": "Massbim Dev Lab",
+  "description": "Laboratorium praktik REST API dan HTTP interaktif 100% di peramban dengan studi kasus nyata Indonesia, Request Workbench, Webhook Simulator, dan artikel panduan terintegrasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
