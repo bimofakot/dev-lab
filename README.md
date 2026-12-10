@@ -6,7 +6,7 @@
   </p>
   <p>
     <a href="https://lab.massbim.my.id">Website Resmi</a> •
-    <a href="docs/PRD_v2.md">PRD v2.0</a> •
+    <a href="catatan/PRD_v2.md">Arsip PRD v2.0</a> •
     <a href="ops/QA_CHECKLIST.md">QA Checklist</a> •
     <a href="CONTRIBUTING.md">Panduan Kontribusi</a>
   </p>
@@ -24,7 +24,7 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
 
 ### Sorotan Fitur Rilis 1 (`v2.0.0`)
 
-- **Track 1 — REST API & HTTP Lab (8 Bab / 31 Langkah):**
+- **Track 1 — REST API & HTTP Lab (8 Bab / 31 langkah saat ini, menjadi 33 setelah 2 misi baru di Bab 3 dan Bab 7):**
   - **Bab 1 (6 Fondasi Visual + Micro-Drill):** Perjalanan DNS/TLS/HTTP, penamaan resource REST, larangan PII di URL, Headers vs Body, JSON & ISO 8601 WIB, serta Status Code & RFC 9457.
   - **Bab 2–8 (25 Misi Praktik Berjenjang):** Dari `GET` dasar, *Field Mask*, *Offset vs Cursor Pagination*, `POST`/`PATCH`/`DELETE`, `202 Accepted` *polling*, `Bearer Token` & `Refresh Flow`, *OpenAPI* & *CORS Preflight*, audit **OWASP API Top 10** (*BOLA/IDOR*, *Broken Function Auth*, *Mass Assignment*), keandalan ala Stripe (`ETag 304`, `429 Rate Limit`, `Idempotency-Key`), hingga **2 Misi Capstone Incident Debugging**.
 - **Request Workbench & Stateful Virtual Router:**
@@ -36,7 +36,7 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
 - **Privasi & Penyimpanan Lokal (`massbim_lab_v3`):**
   - Progres, XP, riwayat 25 request terakhir, dan variabel disimpan lokal di browser serta dapat diekspor/diimpor sebagai berkas cadangan JSON tervalidasi **Zod**.
 - **Dua Karakter Tema Adaptif:**
-  - **Daylight Studio** (mode terang bawaan yang bersih untuk membaca) dan **Midnight Lab** (mode gelap untuk fokus kerja di workbench), plus pencarian instan `Ctrl + K`.
+  - **Daylight Studio** (mode terang) dan **Midnight Lab** (mode gelap): tema mengikuti pengaturan perangkat, dengan tombol pengganti, plus pencarian instan `Ctrl + K`.
 
 ---
 
@@ -50,7 +50,7 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
 
 ## Menjalankan Secara Lokal
 
-Prasyarat: **Node.js 20+**
+Prasyarat: **Node.js 22** (mengacu pada `.nvmrc`) dan **npm**.
 
 ```bash
 # 1. Kloning repositori
@@ -67,30 +67,42 @@ cp .env.example .env
 npm run dev
 ```
 
-Skrip verifikasi yang tersedia:
+Skrip verifikasi dan pengujian yang tersedia:
 
 ```bash
 npm run lint    # Pemeriksaan TypeScript (tsc --noEmit)
 npm run build   # Build produksi Vite ke folder dist/
+npm test        # Menjalankan tes otomatis Vitest (validasi data & penilaian misi)
 ```
+
+### Alur Pengembangan & Rilis (`main` → PR → `production`)
+
+- **`main`** adalah *branch* utama tempat pengembangan harian berlangsung dan menghasilkan *preview deployment* di Cloudflare Pages.
+- **`production`** adalah *branch* produksi yang melayani `lab.massbim.my.id`. Perubahan hanya masuk melalui Pull Request dari `main` ke `production` setelah seluruh pemeriksaan CI (`npm run lint`, `npm run build`, `npm test`) lulus, tanpa *force push*.
 
 ---
 
 ## Struktur Direktori Inti
 
 ```text
-├── docs/
-│   └── PRD_v2.md                # Spesifikasi produk & peta 3 rilis
+├── .specify/memory/
+│   └── constitution.md          # Aturan tertinggi proyek
+├── specs/                       # Spesifikasi, rencana, dan daftar tugas per fitur
+├── catatan/
+│   ├── PRD_v2.md                # Arsip PRD v2.0 (sumber utama sekarang di Spec Kit)
+│   └── catatan-sinkronisasi.md  # Catatan alur kerja & ringkasan perubahan
+├── docs/assets/                 # Aset pratinjau dokumentasi
 ├── ops/
 │   └── QA_CHECKLIST.md          # Daftar uji kualitas Rilis 1
 ├── public/                      # Aset statis, logo, _headers, _redirects, sitemap, rss.xml
 ├── src/
 │   ├── components/              # UI primitives, modal (Ctrl+K, Backup), workbench, simulator hero
 │   ├── context/                 # LabContext (tema, storage massbim_lab_v3, virtualState)
-│   ├── data/                    # Kurikulum 8 bab (31 langkah), artikel blog, glosarium
+│   ├── data/                    # Kurikulum 8 bab, artikel blog, glosarium
 │   ├── engine/                  # Virtual Router stateful + RFC 9457 formatter
 │   ├── pages/                   # Landing, Track, Mission, Sandbox, Blog, Support & 404
 │   └── utils/                   # Keamanan (Anti-Prototype Pollution, HMAC, lz-string) & storage
+├── tests/                       # Tes otomatis Vitest (data & penilaian misi)
 └── .env.example                 # Template variabel lingkungan opsional
 ```
 
@@ -98,9 +110,9 @@ npm run build   # Build produksi Vite ke folder dist/
 
 ## Peta Jalan Rilis
 
-- **Rilis 1 (Aktif — `v2.0.0`):** Core Lab, Track 1 (8 Bab / 31 Langkah), Request Workbench, Sandbox & Webhook Simulator, Blog Interaktif, `Ctrl + K`, dan Cadangan JSON lokal.
+- **Rilis 1 (Aktif — `v2.0.0`):** Core Lab, Track 1 (8 Bab / 31 langkah saat ini, menjadi 33 setelah 2 misi baru), Request Workbench, Sandbox & Webhook Simulator, Blog Interaktif, `Ctrl + K`, dan Cadangan JSON lokal.
 - **Rilis 2 (Berikutnya):** Sinkronisasi awan (Cloudflare Workers + D1), Google & GitHub OAuth, Spaced Repetition (*Asah Ingatan 3 Menit*), Sertifikat verifikabel `/verify/:certificateCode`, serta kepatuhan penuh UU PDP.
-- **Rilis 3 (Jangka Menengah):** Ekspansi Track 2–5 (SQL WASM, Git Workflow, Linux CLI, Web Security/TypeScript), mode kohort kelas, serta studio pembuat misi komunitas.
+- **Rilis 3 (Jangka Menengah):** Ekspansi materi berikutnya yaitu **SQL, lalu Git** (SQL WASM dan *Git & Terminal Workflow*), sementara **Linux CLI** masih berstatus *belum diputuskan*; selain itu mencakup Web Security/TypeScript, mode kohort kelas, serta studio pembuat misi komunitas.
 
 ---
 

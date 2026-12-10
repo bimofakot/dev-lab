@@ -14,3 +14,6 @@ Berlaku hanya untuk repo ini. Aturan tertinggi: `.specify/memory/constitution.md
 2. Kerjakan hanya tugas yang saya sebut. Jangan mengubah keputusan di spec.
 3. Jangan membaca atau menulis ulang seluruh file besar (mis. src/data/curriculum.ts); sebut file/fungsi yang disentuh.
 4. Setelah selesai: tulis daftar file yang diubah dan cara mengeceknya. Jangan mengubah apa pun di luar tugas.
+
+## Cek standar
+`npm run lint`, `npm run build`, `npm test`
