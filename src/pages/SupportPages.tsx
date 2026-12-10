@@ -105,7 +105,7 @@ export function PrivacyPage() {
             1. Penyimpanan Lokal di Peramban Anda
           </h2>
           <p>
-            Pada Rilis 1, seluruh progres misi, XP, hasil tes penempatan, variabel lingkungan simulator, serta 25 riwayat permintaan terakhir disimpan sepenuhnya secara lokal di <code className="font-mono">localStorage</code> peramban Anda dengan kunci <code className="font-mono">massbim_lab_v3</code>. Kami tidak mengumpulkan cookie pelacak iklan maupun mengirim data latihan Anda ke server pihak ketiga.
+            Pada Rilis 1, seluruh progres misi, XP, hasil tes penempatan, variabel lingkungan simulator, serta 25 riwayat permintaan terakhir disimpan sepenuhnya secara lokal di <code className="font-mono">localStorage</code> peramban Anda dengan kunci <code className="font-mono">massbim_lab_v3</code>. Untuk statistik kunjungan dan performa halaman secara agregat tanpa <em>cookie</em> maupun pelacakan lintas situs, situs ini menggunakan <strong>Cloudflare Web Analytics</strong>. Kami tidak memasang <em>cookie</em> pelacak iklan maupun mengirim data latihan Anda ke server pihak ketiga.
           </p>
         </section>
 

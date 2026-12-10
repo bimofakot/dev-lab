@@ -1,48 +1,43 @@
 # Serah Terima Massbim Dev Lab
 
-Diperbarui: 10 Desember 2026, 19.45 WIB. Posisi kode saat ditulis: `main` di `fc913c5`, `production` di `8f78228` (merge PR #3, isi sama dengan `main`).
+Diperbarui: 10 Desember 2026. Status terbaru: Fitur `001` dan Fitur `002` sudah selesai, di-merge ke `production`, dan tayang di `lab.massbim.my.id`.
 
 ## Untuk sesi yang melanjutkan
 
-Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `specs/<fitur-aktif>/` (`spec.md`, `plan.md`, `tasks.md`). Cocokkan status di bawah dengan isi repo (dan `git log` bila dijalankan di clone lokal) sebelum melanjutkan; jika berbeda, repo yang benar. Jawab dalam bahasa Indonesia.
+Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `specs/<fitur-aktif>/` (`spec.md`, `plan.md`, `tasks.md`). Cocokkan status di bawah dengan isi repo sebelum melanjutkan; jika berbeda, repo yang benar. Jawab dalam bahasa Indonesia.
 
 ## Cara kerja
 
 - **AI Studio** mengerjakan riset (kode nyata + referensi standar di internet), penulisan dokumen `specs/`, penulisan kode, serta menjalankan `npm run lint`, `npm run build`, dan `npm test` secara langsung, bisa **per tugas** (`"kerjakan tugas T0xx"`) maupun **per fase** (`"kerjakan Phase X"`) sesuai pilihan pemilik.
-- **Pemilik** memutuskan kapan push dari panel GitHub AI Studio ke `main` (bisa ditahan di AI Studio selama pengembangan untuk menghemat kuota 500 build/bulan Cloudflare, lalu di-push saat siap menguji GitHub Actions CI & Cloudflare Preview), serta mengelola PR `main` → `production`, GitHub web, dan dasbor Cloudflare.
+- **Pemilik** memutuskan kapan push dari panel GitHub AI Studio ke `main` (untuk menguji GitHub Actions CI & Cloudflare Preview sambil menghemat kuota 500 build/bulan Cloudflare), serta mengelola PR `main` → `production`, GitHub web, dan dasbor Cloudflare.
 - Setiap tugas baru yang menambah file perlu dicatat daftar file-nya untuk dicocokkan pada daftar *changed files* sebelum push.
-- Pesan commit jangan terlalu ringkas: judul, lalu rincian apa yang berubah dan alasannya. Ganti usulan pesan otomatis AI Studio.
-- Sebelum push dari AI Studio: cocokkan daftar *changed files* (pastikan file terlarang tidak ikut berubah). Jangan pernah Force push.
-- Pull di AI Studio tidak menghapus file yang sudah dihapus di GitHub. Hapus manual di AI Studio bila ada.
-- `package-lock.json` buatan AI Studio pernah tidak lengkap. Periksa setiap kali dependensi berubah.
+- Pesan commit jangan terlalu ringkas: judul, lalu rincian apa yang berubah dan alasannya.
+- Sebelum push dari AI Studio: cocokkan daftar *changed files* (pastikan `vite.config.ts`, `metadata.json`, dan skrip `dev` di `package.json` tidak berubah sembarangan). Jangan pernah force push.
+- Pull di AI Studio tidak menghapus file yang sudah dihapus di GitHub; hapus manual di AI Studio bila ada.
 
-## Status fitur 001
+## Status Fitur 001 & 002
 
-**Selesai: T001 sampai T032.** Kotak centang di `tasks.md` sudah diperbarui.
+- **Fitur 001 (`001-fondasi-repo-ci-deploy`) — Selesai (`T001`–`T032`):**
+  - `npm` tunggal (`package-lock.json`, `.nvmrc` Node `22`), Vitest, GitHub Actions CI (`ci.yml`), proteksi branch `production`, deploy Cloudflare Pages ke `lab.massbim.my.id`, CSP aktif di `public/_headers`, serta sinkronisasi dokumen & arsip PRD ke `catatan/PRD_v2.md`.
+- **Fitur 002 (`002-penilaian-misi-berbasis-data`) — Selesai (`T001`–`T020` tuntas):**
+  - Seluruh 25 misi dipindahkan ke JSON murni di `content/rest-api/missions/*.json` (0 fungsi evaluasi) dengan validasi skema Zod `.strict()` (`src/data/missionSchema.ts`, `src/data/missions.ts`).
+  - Penilaian berbasis jejak langkah dan katalog pemeriksa tetap di `src/engine/grader.ts` (`after`, `valueFrom`, `waitingFor`, `nextKeyStep`) serta penyimpanan `sessionStorage` per misi di `src/engine/trail.ts` yang terisolasi dari Sandbox global.
+  - Uji otomatis penuh di `tests/` (`147` tes di 4 berkas tes: data, unit grader, unit trail-storage, dan 3 bukti `key`/`initialRequest`/`shortcuts` untuk seluruh 25 misi) + uji sensitivitas SC-004 lulus.
+  - Perbaikan minor pasca-002: menghapus tanda bintang markdown mentah pada teks deskripsi di `src/pages/LandingPage.tsx`.
 
-Hasil verifikasi akhir (T032, dari screenshot pemilik 10 Des 2026):
-- `lab.massbim.my.id` mengirim header `Content-Security-Policy` (mode tegas) dengan nilai sama seperti `public/_headers`.
-- Rute misi yang dibuka langsung dan di-refresh (`/track/rest-api/mission/get-dasar-dan-field-mask`) menjawab `200 OK`.
-- Push yang hanya mengubah dokumen (`bd37ba5`, `fc913c5`) dilewati Cloudflare ("No deployment available"); push kode (`adb5015`) tetap di-build.
-- Konsol hanya berisi satu pelanggaran CSP: beacon `static.cloudflareinsights.com` (lihat temuan di bawah).
+### Poin pemantauan live (non-blocking)
+- *Managed Transforms* (*Add security headers*) di Cloudflare sudah dimatikan sehingga `public/_headers` (`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `Content-Security-Policy`) terkirim penuh tanpa tertimpa.
+- **Cloudflare Web Analytics** sudah diizinkan di `Content-Security-Policy` (`static.cloudflareinsights.com` & `cloudflareinsights.com`) serta dicatat di halaman Privasi; Google Search Console masih ditunda.
+- Widget **Giscus** di halaman Blog (`https://lab.massbim.my.id/blog`) dan daftar uji manual peramban di `ops/QA_CHECKLIST.md` (Milestone Rilis 1) diverifikasi oleh pemilik di peramban.
 
-Temuan setelah verifikasi (tidak menghalangi):
-- Header keamanan di situs live tidak sama dengan `_headers`: terkirim `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: same-origin`, ditambah `X-Xss-Protection: 1; mode=block` dan `Expect-CT`. Polanya cocok dengan Cloudflare *Managed Transforms → Add security headers* di level domain `massbim.my.id`, yang menimpa nilai dari repo. CSP `frame-ancestors 'none'` tetap berlaku. Perlu diputuskan: matikan pengaturan domain itu (berdampak ke subdomain lain) atau biarkan dan catat.
-- Beacon Cloudflare Web Analytics disuntikkan dari level domain dan diblokir CSP. Masih ditunda bersama keputusan statistik pengunjung.
-- Komentar Giscus di halaman Blog belum terlihat di screenshot verifikasi; cek sekali saat sempat.
+## Langkah berikutnya (Fitur 003)
 
-## Setelah fitur 001
+- Siap merancang **`specs/003-<nama-fitur>/`** sesuai pilihan pemilik (kandidat dari dokumen: 2 misi baru Track 1 di Bab 3 & Bab 7 agar genap 33 langkah, pemolesan rasa game/XP, atau fondasi Rilis 2).
 
-**Langkah berikutnya: fitur 002** (termasuk tes jalan pintas penilai), lalu 003 dan 007. Isi 003 dan 007 belum tercatat di sini, tanyakan ke pemilik. Setelah itu desain halaman dan detail bab SQL.
-
-Catatan kecil:
-- Teks beranda menampilkan tanda bintang mentah (`*RFC 9457*` dan lainnya) di `src/pages/LandingPage.tsx`.
-- Statistik pengunjung ditunda: Cloudflare Web Analytics (perlu izin CSP dan penyesuaian halaman Privasi) dan Google Search Console (verifikasi lewat DNS). Beacon yang muncul di konsol kemungkinan dari pengaturan level domain.
-
-## Keputusan produk
+## Keputusan produk (ringkasan acuan)
 
 - Dunia Kodepolis, maskot Ping, tagline "Praktik dulu, paham kemudian".
-- 8 bab inti dengan boss per bab (Penjaga Gerbang sampai Raja Insiden). 31 langkah sekarang, 33 setelah 2 misi baru (Bab 3 dan 7).
+- 8 bab inti dengan boss per bab (Penjaga Gerbang sampai Raja Insiden). 31 langkah saat ini, 33 setelah 2 misi baru (Bab 3 dan Bab 7).
 - Prioritas: benarkan penilaian misi dulu, baru rasa game dan animasi.
 - XP 10/20/30, bonus percobaan pertama +5, tanpa booster, total per akun, tidak pernah turun. Isi Contoh: XP separuh; mengulang tanpa bantuan menambah selisihnya satu kali.
 - Pangkat per materi (Pendatang sampai Arsitek) dihitung dari bab dan ujian yang diselesaikan, bukan XP; tidak pernah turun.

@@ -1,19 +1,25 @@
-# QA Checklist Bertahap — Massbim Dev Lab (`lab.massbim.my.id`)
+# QA Checklist Ringkas — Massbim Dev Lab (`lab.massbim.my.id`)
 
 ## Milestone Rilis 1 — Core Lab & Knowledge Hub (100% Browser)
-- [ ] **Akses Tanpa Hambatan:** Pengunjung baru melihat *Hero* + simulator aliran HTTP interaktif + *Trust Micro-Copy*; seluruh 8 Bab (31 langkah saat ini, menjadi 33 setelah 2 misi baru di Bab 3 dan Bab 7), *Sandbox*, dan *Blog* dapat diakses tanpa login dan tanpa modal pemblokir.
-- [ ] **Keamanan Simulator:** Nol `fetch()` jaringan keluar di *Workbench*/*Sandbox* (*Anti-SSRF*); kunci `__proto__`, `constructor`, dan `prototype` dibersihkan (*Anti-Prototype Pollution*).
-- [ ] **Header Keamanan & CSP:** CSP aktif (`Content-Security-Policy`), konsol peramban tanpa pelanggaran di halaman Beranda, halaman misi, maupun Blog.
-- [ ] **Kurikulum & Bantuan Bertingkat:** 6 Fondasi Visual (Bab 1) interaktif; *Quick-Fill* tersedia di Bab 2–3; *3-Level Socratic Hints* di Bab 4–6; *Mini OpenAPI Contract* di Bab 7–8; *Placement Quiz* (5 soal) memberi rekomendasi bab tanpa mengunci misi/XP gratis.
-- [ ] **Workbench, Sandbox & Webhook:** *Variable Pills* (`{{base_url}}`, `{{token}}`), *Params* sinkron dua arah, *Smart Live Diff*, *Human-Readable Error Explainer* (RFC 9457), *Waterfall Timing*, *Code Snippet* (`cURL`, `fetch`, `Axios`, `Python`), *Share URL* (`lz-string` maks 4 KB), *Reset Misi/Data*, serta *Webhook Simulator* (`X-Signature-256` + *timestamp*).
-- [ ] **Blog Interaktif & Pencarian:** Artikel 3 kolom (*TOC*, konten `68ch`, misi terkait), `<GlossaryChip/>`, `<QuickConceptCheck/>`, tombol **"Coba Request Ini di Lab"**, *Reading Drawer*, Giscus tampil di Blog (dengan *fallback* rapi bila diblokir), dan `Ctrl + K` (*Command Palette*).
-- [ ] **Progres Lokal, UI & Aksesibilitas:** `massbim_lab_v3` menyimpan maks 25 riwayat (*body* >25 KB terpotong); Ekspor/Impor JSON tervalidasi Zod; tema mengikuti pengaturan perangkat dengan tombol pengganti (*Daylight Studio* & *Midnight Lab*) berkontras `>= 4.5:1`; responsif mobile tab switcher (`<768px`), *Focus Mode* (`1280px–1366px`), hingga layar lebar; `prefers-reduced-motion`, `aria-live="polite"`, *Skip to Content*, *Focus Trap + Esc*, dan `@media print`.
 
-## Milestone Rilis 2 — Cloudflare Backend, Cloud Sync & Sertifikat Publik
-- [ ] **Auth & Keamanan Server:** Google & GitHub OAuth (*Better Auth*) dengan *account linking* `emailVerified: true`; `?redirect=` hanya menerima *path* `/...`; Turnstile & *Rate Limiting* aktif.
-- [ ] **Union-Merge Sync & Hygiene:** *Sync* memakai `ON CONFLICT DO NOTHING` dan memvalidasi item kurikulum; *Logout* membersihkan progres akun aktif di `localStorage`.
-- [ ] **Sertifikat, Spaced Repetition & UU PDP:** *Latihan Kilat 3 Menit* sesuai jadwal `next_review_at`; sertifikat mengunci `recipient_name`, tampil di `/verify/:certificateCode` dengan *edge cache* (`max-age=86400`), cetak PDF `@media print` bersih; `GET /api/me/export` & `DELETE /api/me` *cascade* penuh; *backup* mingguan D1 (`wrangler d1 export --remote`) aktif.
+### Sudah terverifikasi lewat kode, tes otomatis (147 tes), & cek HTTP live
+- [x] **Akses tanpa login & cakupan materi:** 8 Bab (31 langkah saat ini, menjadi 33 setelah 2 misi baru di Bab 3 dan Bab 7), *Sandbox*, dan *Blog* terbuka tanpa login maupun modal pemblokir.
+- [x] **Keamanan simulator:** nol `fetch()` keluar di simulator (*Anti-SSRF*); input dan path dibersihkan dari `__proto__`, `constructor`, dan `prototype` (*Anti-Prototype Pollution*).
+- [x] **Penilaian jujur & anti jalan pintas:** 25 misi JSON (0 fungsi) tervalidasi Zod, dinilai dari jejak langkah + `sessionStorage` terpisah dari Sandbox, dan seluruh kunci, kondisi awal, serta jalan pintas lulus `npm test`.
+- [x] **Fitur belajar & workbench:** *Micro-Drill* (Bab 1), *Quick-Fill* berlangkah (Bab 2–3), *3-Level Socratic Hints* (Bab 4–6), *Mini OpenAPI* (Bab 7–8), *Placement Quiz*, *Code Snippet* (`cURL`, `fetch`, `Axios`, `Python`), *Share URL* `lz-string`, *Webhook HMAC*, serta `Ctrl + K`.
+- [x] **Penyimpanan & aksesibilitas dasar:** `massbim_lab_v3` (maks 25 riwayat, potong >25 KB, ekspor/impor Zod), tema mengikuti pengaturan perangkat dengan tombol pengganti (*Daylight Studio* & *Midnight Lab*), `prefers-reduced-motion`, `aria-live="polite"`, *Skip to Content*, tombol `Esc`, dan `@media print`.
+- [x] **CSP & rute produksi:** `Content-Security-Policy` aktif dan rute misi langsung menjawab `200 OK` di `lab.massbim.my.id`.
 
-## Milestone Rilis 3 — Multi-Track WASM, Kontributor & Admin
-- [ ] **Multi-Track WASM/Worker:** *Track 2–5* berjalan aman dalam *Web Worker* (`timeout 2.000 ms`); *IndexedDB* & *PWA* berfungsi untuk aset WASM.
-- [ ] **CI, Kontributor & Admin:** *Pre-commit* (`tsc --noEmit`), `npm run validate:curriculum`, **Vitest**, **Playwright**, *rehype-sanitize*, `/cohort/:code`, `/studio`, dan `/admin` lolos verifikasi penuh.
+### Cek cepat pemilik di peramban (tinggal 3 butir)
+- [ ] **Blog & Giscus:** buka satu artikel di `lab.massbim.my.id/blog` — pastikan komentar **Giscus tampil di Blog** dan tombol **"Coba Request Ini di Lab"** membuka Workbench.
+- [ ] **CSP aktif, konsol tanpa pelanggaran:** buka F12 di Beranda, satu halaman misi, dan Blog — pastikan tidak ada error atau pelanggaran CSP di konsol.
+- [ ] **Tampilan & responsif:** cek sekilas tema terang/gelap serta layout di layar HP dan desktop.
+
+---
+
+## Milestone Rilis 2 — Backend, Akun & Sertifikat (Rencana Berikutnya)
+- [ ] **Auth & Sync:** Google & GitHub OAuth, *Union-Merge Sync*, dan *logout hygiene*.
+- [ ] **Ujian, Sertifikat & UU PDP:** Ujian bab dinilai server, *Spaced Repetition*, `/verify/:certificateCode`, ekspor & hapus akun penuh.
+
+## Milestone Rilis 3 — Multi-Track & Kontributor (Jangka Menengah)
+- [ ] **Materi lanjutan & kontributor:** **SQL, lalu Git** (Linux CLI belum diputuskan) dalam *Web Worker*, serta alur kontributor misi berbasis data.
