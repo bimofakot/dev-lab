@@ -95,10 +95,11 @@ File `.github/workflows/ci.yml`:
 `public/_headers`, header lama dipertahankan, ditambah:
 
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://giscus.app; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+Content-Security-Policy: default-src 'self'; script-src 'self' https://giscus.app; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://giscus.app; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://giscus.app; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
 ```
 
-- `style-src 'unsafe-inline'` diperlukan karena widget Giscus menyisipkan gaya; script tetap tanpa `'unsafe-inline'`.
+- `style-src 'unsafe-inline'` dan `https://giscus.app` diperlukan karena widget Giscus menyisipkan gaya dan stylesheet eksternal; script tetap tanpa `'unsafe-inline'` maupun `'unsafe-eval'`.
+- Zod dijalankan dalam mode `jitless` (`z.config({ jitless: true })` di `src/zodConfig.ts`, diimpor paling awal di `src/main.tsx`) agar validasi skema tetap berjalan tanpa `'unsafe-eval'` di CSP.
 - Penerapan dua tahap: pertama sebagai `Content-Security-Policy-Report-Only` di preview `main`; setelah konsol bersih di semua halaman utama, diganti menjadi `Content-Security-Policy` sebelum PR ke `production`.
 
 ### D6. Branch dan proteksi (dikerjakan pemilik di GitHub web)
