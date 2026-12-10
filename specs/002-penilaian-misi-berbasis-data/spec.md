@@ -112,8 +112,8 @@ Di halaman misi, pelajar melihat syarat mana yang sudah terpenuhi dari langkah s
 
 ### Edge Cases
 
-- Pelajar memuat ulang halaman di tengah misi berlangkah banyak: [NEEDS CLARIFICATION: apakah jejak langkah ikut tersimpan lokal sampai misi lulus atau di-reset, atau cukup hilang saat halaman dimuat ulang?]
-- Pelajar memakai "Isi Contoh" (Quick-Fill) di misi berlangkah banyak: kunci berisi beberapa langkah, sedangkan tombol hanya mengisi satu request. [NEEDS CLARIFICATION: apakah Isi Contoh mengisi langkah berikutnya yang belum dikerjakan, atau hanya tersedia di misi satu langkah?]
+- Pelajar memuat ulang halaman di tengah misi berlangkah banyak: jejak langkah dan state virtual misi dipulihkan dari `sessionStorage`; jejak hilang saat tab ditutup dan tidak ikut cadangan JSON (diputuskan pemilik 10 Des 2026).
+- Pelajar memakai "Isi Contoh" (Quick-Fill) di misi berlangkah banyak: tombol mengisi langkah kunci berikutnya yang belum dikerjakan, dengan label nomor langkah (diputuskan pemilik 10 Des 2026).
 - Pelajar mengirim request ke misi lain di tab Sandbox: jejak Sandbox tidak ikut ke jejak misi.
 - Huruf besar/kecil nama header (`authorization` vs `Authorization`) dianggap sama; nilai header dibandingkan persis kecuali syarat menyatakan lain.
 - Variabel seperti `{{base_url}}` dan `{{token}}` dinilai setelah diganti nilainya, dan nilai variabel yang diisi pelajar sendiri tidak dianggap "token hasil refresh" kecuali nilainya memang datang dari respons refresh di jejak.
@@ -141,6 +141,8 @@ Di halaman misi, pelajar melihat syarat mana yang sudah terpenuhi dari langkah s
 - **FR-009**: Syarat yang sudah terpenuhi oleh langkah sebelumnya MUST tetap tercatat terpenuhi selama jejak belum di-reset.
 - **FR-010**: "Reset Misi" MUST mengosongkan jejak dan state virtual misi itu.
 - **FR-011**: Jejak MUST hanya berisi request yang dikirim dari halaman misi itu.
+- **FR-011a**: Jejak langkah dan state virtual misi MUST disimpan di `sessionStorage` per misi, dipulihkan saat halaman dimuat ulang, dan dihapus oleh "Reset Misi".
+- **FR-011b**: Untuk misi `quick-fill`, "Isi Contoh" MUST mengisi langkah kunci berikutnya yang belum dikerjakan.
 - **FR-012**: Misi 3.5 MUST mensyaratkan `POST` ekspor sebelum polling; teks skenario disesuaikan (hapus "atau langsung poll").
 
 **Kunci, kondisi awal, dan jalan pintas**
