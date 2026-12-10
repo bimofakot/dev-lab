@@ -1,6 +1,6 @@
 # Serah Terima Massbim Dev Lab
 
-Diperbarui: 10 Desember 2026, 16.45 WIB. Posisi kode saat ditulis: `main` di commit `adb5015`.
+Diperbarui: 10 Desember 2026, 19.45 WIB. Posisi kode saat ditulis: `main` di `fc913c5`, `production` di `8f78228` (merge PR #3, isi sama dengan `main`).
 
 ## Untuk Claude yang melanjutkan
 
@@ -18,20 +18,22 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
 
 ## Status fitur 001
 
-Selesai: T001 sampai T030 (npm, Vitest 39 tes, dokumen sinkron, branch `production` terlindungi, Cloudflare Pages `massbimdevlab`, `lab.massbim.my.id` aktif, CSP tegas dan Zod `jitless` di `main`). Kotak centang di `tasks.md` belum diperbarui.
+**Selesai: T001 sampai T032.** Kotak centang di `tasks.md` sudah diperbarui.
 
-CSP tegas sudah diuji di salinan lokal tanpa pelanggaran (beranda, misi 2.1, satu artikel blog, sandbox). Giscus belum bisa diuji dari sana. `production` masih memakai CSP mode uji sampai T031.
+Hasil verifikasi akhir (T032, dari screenshot pemilik 10 Des 2026):
+- `lab.massbim.my.id` mengirim header `Content-Security-Policy` (mode tegas) dengan nilai sama seperti `public/_headers`.
+- Rute misi yang dibuka langsung dan di-refresh (`/track/rest-api/mission/get-dasar-dan-field-mask`) menjawab `200 OK`.
+- Push yang hanya mengubah dokumen (`bd37ba5`, `fc913c5`) dilewati Cloudflare ("No deployment available"); push kode (`adb5015`) tetap di-build.
+- Konsol hanya berisi satu pelanggaran CSP: beacon `static.cloudflareinsights.com` (lihat temuan di bawah).
 
-Sisa:
-
-1. Pastikan `ci` untuk commit `adb5015` hijau (belum dikonfirmasi saat file ini ditulis).
-2. Cek `main.massbimdevlab.pages.dev` (beranda, satu misi, satu artikel blog): komentar Giscus tampil rapi, konsol tanpa pelanggaran selain beacon Cloudflare.
-3. **T031:** PR dengan base `production`, compare `main`, tunggu `ci` hijau, pilih "Create a merge commit".
-4. **T032:** verifikasi header CSP di `lab.massbim.my.id`, rute misi tidak 404 saat di-refresh, push dokumen tidak memicu build.
+Temuan setelah verifikasi (tidak menghalangi):
+- Header keamanan di situs live tidak sama dengan `_headers`: terkirim `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: same-origin`, ditambah `X-Xss-Protection: 1; mode=block` dan `Expect-CT`. Polanya cocok dengan Cloudflare *Managed Transforms → Add security headers* di level domain `massbim.my.id`, yang menimpa nilai dari repo. CSP `frame-ancestors 'none'` tetap berlaku. Perlu diputuskan: matikan pengaturan domain itu (berdampak ke subdomain lain) atau biarkan dan catat.
+- Beacon Cloudflare Web Analytics disuntikkan dari level domain dan diblokir CSP. Masih ditunda bersama keputusan statistik pengunjung.
+- Komentar Giscus di halaman Blog belum terlihat di screenshot verifikasi; cek sekali saat sempat.
 
 ## Setelah fitur 001
 
-Urutan: fitur 002 (termasuk tes jalan pintas penilai), 003, 007. Isi 003 dan 007 belum tercatat di sini, tanyakan ke pemilik. Setelah itu desain halaman dan detail bab SQL.
+**Langkah berikutnya: fitur 002** (termasuk tes jalan pintas penilai), lalu 003 dan 007. Isi 003 dan 007 belum tercatat di sini, tanyakan ke pemilik. Setelah itu desain halaman dan detail bab SQL.
 
 Catatan kecil:
 - Teks beranda menampilkan tanda bintang mentah (`*RFC 9457*` dan lainnya) di `src/pages/LandingPage.tsx`.
