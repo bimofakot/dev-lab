@@ -2,18 +2,18 @@
 
 Diperbarui: 10 Desember 2026, 19.45 WIB. Posisi kode saat ditulis: `main` di `fc913c5`, `production` di `8f78228` (merge PR #3, isi sama dengan `main`).
 
-## Untuk Claude yang melanjutkan
+## Untuk sesi yang melanjutkan
 
-Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `specs/001-fondasi-repo-ci-deploy/` (spec, plan, tasks). Cocokkan status di bawah dengan isi repo dan `git log` sebelum melanjutkan; jika berbeda, repo yang benar. Jawab dalam bahasa Indonesia.
+Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `specs/<fitur-aktif>/` (`spec.md`, `plan.md`, `tasks.md`). Cocokkan status di bawah dengan isi repo (dan `git log` bila dijalankan di clone lokal) sebelum melanjutkan; jika berbeda, repo yang benar. Jawab dalam bahasa Indonesia.
 
 ## Cara kerja
 
-- Claude menulis dokumen Spec Kit dan memverifikasi lewat clone repo. AI Studio menulis kode. Pemilik mengerjakan GitHub web dan dasbor Cloudflare.
-- Perintah ke AI Studio diawali "Baca AGENTS.md. Kerjakan tugas T0xx dari specs/.../tasks.md".
-- Setiap file baru disertai cara menaruhnya: tambah lewat GitHub web dulu, lalu Pull di AI Studio.
+- **AI Studio** mengerjakan riset (kode nyata + referensi standar di internet), penulisan dokumen `specs/`, penulisan kode, serta menjalankan `npm run lint`, `npm run build`, dan `npm test` secara langsung, bisa **per tugas** (`"kerjakan tugas T0xx"`) maupun **per fase** (`"kerjakan Phase X"`) sesuai pilihan pemilik.
+- **Pemilik** memutuskan kapan push dari panel GitHub AI Studio ke `main` (bisa ditahan di AI Studio selama pengembangan untuk menghemat kuota 500 build/bulan Cloudflare, lalu di-push saat siap menguji GitHub Actions CI & Cloudflare Preview), serta mengelola PR `main` → `production`, GitHub web, dan dasbor Cloudflare.
+- Setiap tugas baru yang menambah file perlu dicatat daftar file-nya untuk dicocokkan pada daftar *changed files* sebelum push.
 - Pesan commit jangan terlalu ringkas: judul, lalu rincian apa yang berubah dan alasannya. Ganti usulan pesan otomatis AI Studio.
-- Sebelum push dari AI Studio: kirim screenshot "changed files" dan cocokkan. Jangan pernah Force push.
-- Pull di AI Studio tidak menghapus file yang sudah dihapus di GitHub. Hapus manual di AI Studio.
+- Sebelum push dari AI Studio: cocokkan daftar *changed files* (pastikan file terlarang tidak ikut berubah). Jangan pernah Force push.
+- Pull di AI Studio tidak menghapus file yang sudah dihapus di GitHub. Hapus manual di AI Studio bila ada.
 - `package-lock.json` buatan AI Studio pernah tidak lengkap. Periksa setiap kali dependensi berubah.
 
 ## Status fitur 001

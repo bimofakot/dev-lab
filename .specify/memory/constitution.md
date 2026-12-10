@@ -43,11 +43,12 @@ Lab praktik REST API, HTTP, dan materi developer berbahasa Indonesia (`lab.massb
 
 ## Alur Kerja dan Quality Gates
 
-- **Alur:** Claude menulis dokumen; Google AI Studio membangun kode sesuai dokumen; GitHub untuk push dan CI; Cloudflare Pages untuk deploy.
+- **Alur:** Riset kode nyata dan referensi standar di internet (RFC, dokumentasi resmi, pola lab industri) → susun dokumen Spec Kit (`spec.md` → `plan.md` → `tasks.md`) → bangun kode dan tes langsung di Google AI Studio → cek lokal & preview AI Studio → push ke `main` saat siap diuji GitHub Actions CI & Cloudflare Preview → PR ke `production` untuk deploy Cloudflare Pages.
+- **Eksekusi Bertahap:** Pengerjaan di AI Studio disusun dalam **fase** yang terpecah menjadi **tugas terukur (`T0xx`)**. Pemilik bebas memerintah **per tugas** (untuk bagian yang padat/butuh ketelitian tinggi) atau **per fase** (untuk bagian yang lebih ringan).
 - **Branch:** `main` adalah default, tempat AI Studio bekerja dan menghasilkan preview. `production` hanya menerima PR dari `main` setelah CI lulus, tanpa force push, dengan "Include administrators". Cloudflare Pages memakai `production` sebagai branch produksi. Force push ke branch mana pun DILARANG.
 - **CI:** GitHub Actions memakai `pull_request` (BUKAN `pull_request_target`): lint, build, validasi misi, tes. Perubahan di `.github/workflows/` dari luar ditinjau khusus pemilik.
-- **Anggaran build:** Cloudflare Pages Free memberi 500 build per bulan dan tiap push dihitung. Push dilakukan setelah satu tugas selesai dan dicek; perubahan dokumen saja melewati build.
-- **Aturan untuk agen eksekusi:** baca constitution dan dokumen fitur aktif; kerjakan hanya tugas yang disebut; sebut file dan fungsi yang diubah, tanpa membaca seluruh file besar seperti `curriculum.ts`; laporkan file yang diubah dan cara mengeceknya.
+- **Anggaran build & kebijakan push:** Cloudflare Pages Free memberi 500 build per bulan dan tiap push ke GitHub dihitung. Selama pengembangan, verifikasi cukup dilakukan lewat `lint`/`build`/`test` dan preview AI Studio; **kapan push ke `main` sepenuhnya keputusan pemilik** (menunda rilis cukup dilakukan dengan menunda push di AI Studio). Perubahan dokumen saja melewati build Cloudflare.
+- **Aturan untuk agen eksekusi:** riset kode nyata dan referensi standar sebelum merancang atau menulis kode; baca constitution dan dokumen fitur aktif; kerjakan hanya tugas atau fase yang disebut; sebut file dan fungsi yang diubah, tanpa membaca seluruh file besar seperti `curriculum.ts`; jalankan cek standar lalu laporkan file yang diubah dan cara mengeceknya.
 - **Struktur dokumen:** constitution di `.specify/memory/constitution.md`; tiap fitur di `specs/NNN-nama-fitur/` berisi `spec.md`, `plan.md`, `tasks.md`.
 
 ## Governance
@@ -56,4 +57,7 @@ Lab praktik REST API, HTTP, dan materi developer berbahasa Indonesia (`lab.massb
 - Perubahan constitution WAJIB dicatat (apa, kenapa, dampak) dan menaikkan versi. Perubahan prinsip yang menghapus aturan = MAJOR; menambah atau memperjelas = MINOR; perbaikan kata = PATCH.
 - Setiap PR dan setiap `plan.md` WAJIB memeriksa kepatuhan; penyimpangan harus dibenarkan tertulis di `plan.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
+### Riwayat Perubahan
+- **v1.1.0 (2026-12-10, MINOR)**: Menyesuaikan bagian Alur Kerja dan Quality Gates — (Apa) menggabungkan riset, penulisan `specs/`, dan eksekusi/tes langsung di Google AI Studio, menambah kewajiban riset referensi standar internet, mendukung eksekusi per tugas maupun per fase, dan menetapkan push ke `main` dikendalikan pemilik (tidak wajib tiap tugas selesai); (Kenapa) penyederhanaan peran tanpa agen terpisah dan penghematan kuota build Cloudflare Pages sambil tetap menjaga akurasi; (Dampak) tidak ada perubahan prinsip keamanan, penilaian, bahasa, aksesibilitas, maupun aturan proteksi branch/CI.
+
+**Version**: 1.1.0 | **Ratified**: 2026-12-10 | **Last Amended**: 2026-12-10
