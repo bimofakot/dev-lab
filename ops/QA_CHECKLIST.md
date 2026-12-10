@@ -10,10 +10,10 @@
 - [x] **Penyimpanan & aksesibilitas dasar:** `massbim_lab_v3` (maks 25 riwayat, potong >25 KB, ekspor/impor Zod), tema mengikuti pengaturan perangkat dengan tombol pengganti (*Daylight Studio* & *Midnight Lab*), `prefers-reduced-motion`, `aria-live="polite"`, *Skip to Content*, tombol `Esc`, dan `@media print`.
 - [x] **CSP & rute produksi:** `Content-Security-Policy` aktif dan rute misi langsung menjawab `200 OK` di `lab.massbim.my.id`.
 
-### Cek cepat pemilik di peramban (tinggal 3 butir)
-- [ ] **Blog & Giscus:** buka satu artikel di `lab.massbim.my.id/blog` — pastikan komentar **Giscus tampil di Blog** dan tombol **"Coba Request Ini di Lab"** membuka Workbench.
-- [ ] **CSP aktif, konsol tanpa pelanggaran:** buka F12 di Beranda, satu halaman misi, dan Blog — pastikan tidak ada error atau pelanggaran CSP di konsol.
-- [ ] **Tampilan & responsif:** cek sekilas tema terang/gelap serta layout di layar HP dan desktop.
+### Cek cepat pemilik di peramban (terverifikasi)
+- [x] **Blog & Giscus:** buka satu artikel di `lab.massbim.my.id/blog` — pastikan komentar **Giscus tampil di Blog** dan tombol **"Coba Request Ini di Lab"** membuka Workbench.
+- [x] **CSP aktif, konsol tanpa pelanggaran:** buka F12 di Beranda, satu halaman misi, dan Blog — pastikan tidak ada error atau pelanggaran CSP di konsol.
+- [x] **Tampilan & responsif:** cek sekilas tema terang/gelap serta layout di layar HP dan desktop.
 
 ---
 
