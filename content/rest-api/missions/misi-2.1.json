@@ -1,0 +1,109 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-2.1",
+  "slug": "get-dasar-dan-field-mask",
+  "chapterNumber": 2,
+  "chapterTitle": "Mengambil Data (GET) & Navigasi Koleksi",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "GET Katalog & Hemat Payload dengan Field Mask",
+  "subtitle": "Mengambil daftar produk UMKM lalu menyaring kolom tertentu lewat ?fields=.",
+  "durationMinutes": 4,
+  "xp": 50,
+  "domainTag": "Warung Kopi Nusantara (UMKM POS)",
+  "scenario": "Aplikasi kasir mobile di daerah berjaringan lambat hanya membutuhkan id, name, dan price dari daftar produk agar ukuran respons ringan.",
+  "learningObjectives": [
+    "Mengirim request GET ke endpoint koleksi /v1/products.",
+    "Menerapkan query parameter ?fields=id,name,price (Field Mask)."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "method-get",
+      "label": "Gunakan HTTP Method GET",
+      "expected": "GET /v1/products",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" }
+      ]
+    },
+    {
+      "id": "status-200",
+      "label": "Server merespons status 200 OK",
+      "expected": "200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    },
+    {
+      "id": "fields-mask",
+      "label": "Gunakan Field Mask ?fields=id,name,price (tanpa kolom stock/etag)",
+      "expected": "id, name, price",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "request.query", "name": "fields", "op": "exists" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.0.id", "op": "exists" },
+        { "target": "response.body", "path": "data.0.name", "op": "exists" },
+        { "target": "response.body", "path": "data.0.price", "op": "exists" },
+        { "target": "response.body", "path": "data.0.stock", "op": "absent" },
+        { "target": "response.body", "path": "data.0.etag", "op": "absent" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products?fields=id,name,price",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Method salah POST ke /v1/products?fields=id,name,price",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/products?fields=id,name,price",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Sertakan kolom stock di ?fields=id,name,price,stock",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?fields=id,name,price,stock",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/products di query string /v1/orders",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders?x=/v1/products&fields=id,name,price",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Field Mask membantu aplikasi mobile menghemat kuota data dan mempercepat render daftar panjang.",
+  "relatedBlogSlug": "panduan-bab-2-get-dan-pagination",
+  "glossaryTerms": ["endpoint", "field-mask", "query-param"]
+}

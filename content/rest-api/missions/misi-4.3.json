@@ -1,0 +1,90 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-4.3",
+  "slug": "bedakan-401-vs-403-rbac",
+  "chapterNumber": 4,
+  "chapterTitle": "Autentikasi, Otorisasi & Variabel",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "401 Unauthorized vs 403 Forbidden (RBAC)",
+  "subtitle": "Membedakan kegagalan identitas dengan penolakan hak akses peran.",
+  "durationMinutes": 5,
+  "xp": 80,
+  "domainTag": "Kontrol Akses Peran",
+  "scenario": "Endpoint /v1/admin/audit-logs khusus untuk Admin. Uji akses memakai token Kasir (ms_tok_kasir_active) untuk mengamati 403 Forbidden, lalu pahami mengapa 403 berbeda dengan 401.",
+  "learningObjectives": [
+    "Memicu dan menganalisis respons 403 Forbidden saat user sudah terautentikasi namun tidak berwenang.",
+    "Membedakan Authentication (401) dan Authorization/RBAC (403)."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/admin/audit-logs",
+    "headers": {},
+    "body": ""
+  },
+  "hints": [
+    "Konsep: Jika tidak ada token, server membalas 401. Jika token sah milik kasir dikirim, server tahu siapa Anda namun menolak izin (403).",
+    "Bagian yang dicek: Kirim header Authorization ke endpoint /v1/admin/audit-logs.",
+    "Pola serupa: Isi header Authorization dengan Bearer ms_tok_kasir_active."
+  ],
+  "checks": [
+    {
+      "id": "status-403",
+      "label": "Berhasil membuktikan penolakan hak akses 403 Forbidden",
+      "expected": "GET /v1/admin/audit-logs -> 403",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/admin/audit-logs" },
+        { "target": "request.header", "name": "Authorization", "op": "contains", "value": "Bearer " },
+        { "target": "response.status", "op": "equals", "value": 403 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/admin/audit-logs",
+      "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Akses tanpa token Authorization (401)",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/admin/audit-logs",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Memakai token admin ms_tok_admin_active (200)",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/admin/audit-logs",
+          "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/admin/audit-logs di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/admin/audit-logs",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Selalu pisahkan 401 (arahkan user ke halaman login) dan 403 (tampilkan pesan \"Anda tidak memiliki izin\") di UI.",
+  "relatedBlogSlug": "panduan-bab-4-auth-dan-token",
+  "glossaryTerms": ["bearer-token", "status-code"]
+}

@@ -1,0 +1,112 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-6.2",
+  "slug": "audit-broken-function-level-auth",
+  "chapterNumber": 6,
+  "chapterTitle": "Keamanan API Nyata (OWASP Top 10)",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Audit Broken Function Auth (OWASP API5)",
+  "subtitle": "Memastikan rute administratif tetap terkunci terhadap token non-admin.",
+  "durationMinutes": 5,
+  "xp": 90,
+  "domainTag": "Audit Hak Akses Admin",
+  "scenario": "Sebuah bug sering muncul ketika developer hanya menyembunyikan tombol Admin di UI frontend tanpa mengunci endpoint backend-nya. Uji GET /v1/admin/audit-logs terlebih dahulu memakai token kasir, lalu verifikasi menggunakan token admin (ms_tok_admin_active).",
+  "learningObjectives": [
+    "Memahami risiko API5: mengandalkan proteksi UI tanpa validasi role di server.",
+    "Memverifikasi akses sah endpoint admin dengan Bearer ms_tok_admin_active."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/admin/audit-logs",
+    "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+    "body": ""
+  },
+  "hints": [
+    "Konsep: Endpoint admin harus memverifikasi role di server sebelum mengembalikan log audit.",
+    "Bagian yang dicek: Setelah melihat kasir ditolak 403, uji ulang dengan token admin.",
+    "Pola serupa: Ganti header Authorization menjadi Bearer ms_tok_admin_active."
+  ],
+  "checks": [
+    {
+      "id": "cashier-denied-403",
+      "label": "Uji GET /v1/admin/audit-logs dengan token kasir (ditolak 403 Forbidden)",
+      "expected": "GET /v1/admin/audit-logs (kasir) -> 403",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/admin/audit-logs" },
+        { "target": "response.status", "op": "equals", "value": 403 }
+      ]
+    },
+    {
+      "id": "admin-200",
+      "label": "Endpoint /v1/admin/audit-logs terbuka sah untuk token admin (200 OK)",
+      "expected": "GET /v1/admin/audit-logs (admin) -> 200",
+      "after": "cashier-denied-403",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/admin/audit-logs" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/admin/audit-logs",
+      "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/admin/audit-logs",
+      "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung pakai token admin tanpa menguji penolakan token kasir",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/admin/audit-logs",
+          "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Kirim tanpa token (401) lalu langsung pakai token admin",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/admin/audit-logs",
+          "headers": {},
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/admin/audit-logs",
+          "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/admin/audit-logs di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/admin/audit-logs",
+          "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Menyembunyikan menu di frontend bukan keamanan; middleware otorisasi peran wajib berjalan di server.",
+  "relatedBlogSlug": "panduan-bab-6-keamanan-owasp",
+  "glossaryTerms": ["bearer-token", "status-code"]
+}

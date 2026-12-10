@@ -59,6 +59,7 @@ export const DEFAULT_VARIABLES: Record<string, string> = {
   api_key: 'ms_pub_ongkir_2026',
   token: '',
   refresh_token: '',
+  job_id: '',
 };
 
 export function createDefaultProgressStore(): ProgressStoreV3 {

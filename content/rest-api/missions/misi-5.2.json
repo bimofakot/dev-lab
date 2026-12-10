@@ -1,0 +1,113 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-5.2",
+  "slug": "api-versioning-dan-410-gone",
+  "chapterNumber": 5,
+  "chapterTitle": "Kontrak OpenAPI, Versioning & CORS",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "API Versioning & Sunset 410 Gone",
+  "subtitle": "Membaca header Deprecation/Link saat endpoint lama dipensiunkan.",
+  "durationMinutes": 5,
+  "xp": 80,
+  "domainTag": "Migrasi API Produksi",
+  "scenario": "Aplikasi kasir lama masih memanggil GET /v1/legacy/menus yang baru saja dipensiunkan. Kirim request ke endpoint lama tersebut untuk membaca petunjuk header Link/Deprecation, lalu migrasikan ke endpoint penggantinya.",
+  "learningObjectives": [
+    "Memahami fungsi status 410 Gone dibanding 404 Not Found.",
+    "Menemukan successor-version dari header Link untuk bermigrasi dengan aman."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/legacy/menus",
+    "headers": {},
+    "body": ""
+  },
+  "hints": [
+    "Konsep: Saat versi API dipensiunkan, server mengirim 410 Gone dengan header Link menunjuk URL pengganti.",
+    "Bagian yang dicek: Kirim request awal lalu baca pesan detail & header Link di panel Response.",
+    "Pola serupa: Pindahkan URL ke {{base_url}}/v1/products."
+  ],
+  "checks": [
+    {
+      "id": "check-legacy-410",
+      "label": "Buka endpoint lama GET /v1/legacy/menus (410 Gone + header Link)",
+      "expected": "GET /v1/legacy/menus -> 410 + Link",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/legacy/menus" },
+        { "target": "response.status", "op": "equals", "value": 410 },
+        { "target": "response.header", "name": "Link", "op": "exists" }
+      ]
+    },
+    {
+      "id": "migrated-v1-products",
+      "label": "Berhasil bermigrasi ke GET /v1/products (200 OK)",
+      "expected": "GET /v1/products -> 200",
+      "after": "check-legacy-410",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/legacy/menus",
+      "headers": {},
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung GET /v1/products tanpa membuka endpoint lama",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "POST ke /v1/legacy/menus (404) lalu GET /v1/products",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/legacy/menus",
+          "headers": {},
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/legacy/menus di query string lalu GET /v1/products",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?from=/v1/legacy/menus",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Memasang header Deprecation & Sunset membantu pengguna API bermigrasi jauh sebelum endpoint dimatikan.",
+  "relatedBlogSlug": "panduan-bab-5-kontrak-dan-cors",
+  "glossaryTerms": ["status-code", "header"]
+}

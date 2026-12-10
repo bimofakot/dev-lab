@@ -1,0 +1,113 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-6.1",
+  "slug": "audit-bola-idor",
+  "chapterNumber": 6,
+  "chapterTitle": "Keamanan API Nyata (OWASP Top 10)",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Audit BOLA / IDOR (OWASP API1)",
+  "subtitle": "Menguji apakah endpoint pesanan membocorkan data milik pengguna lain.",
+  "durationMinutes": 5,
+  "xp": 90,
+  "domainTag": "Keamanan Aplikasi Web",
+  "scenario": "Anda login sebagai usr_bimo (pemilik ord_101). Uji endpoint rentan /v1/audit/bola-vulnerable/orders/ord_101 dengan mengganti ID menjadi ord_102 milik pengguna lain, lalu bandingkan dengan /v1/audit/bola-secure/orders/ord_102.",
+  "learningObjectives": [
+    "Membuktikan celah Broken Object Level Authorization (BOLA/IDOR) dengan mengganti ID resource.",
+    "Memastikan endpoint yang aman menolak akses lintas pemilik dengan 403."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/audit/bola-vulnerable/orders/ord_101",
+    "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+    "body": ""
+  },
+  "hints": [
+    "Konsep: BOLA terjadi saat server mengecek token valid, tapi lupa mengecek apakah pemilik ID cocok dengan user yang login.",
+    "Bagian yang dicek: Pertama ubah ord_101 menjadi ord_102 pada URL vulnerable, lalu uji URL /v1/audit/bola-secure/orders/ord_102.",
+    "Pola serupa: Target akhir misi ini adalah memverifikasi endpoint /v1/audit/bola-secure/orders/ord_102 memblokir akses dengan 403."
+  ],
+  "checks": [
+    {
+      "id": "prove-bola-vulnerable",
+      "label": "Buktikan kebocoran di GET /v1/audit/bola-vulnerable/orders/ord_102 (200 + temuan BOLA)",
+      "expected": "GET .../bola-vulnerable/orders/ord_102 -> 200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/audit/bola-vulnerable/orders/ord_102" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.header", "name": "X-Security-Finding", "op": "equals", "value": "OWASP-API1-BOLA" }
+      ]
+    },
+    {
+      "id": "verify-secure-403",
+      "label": "Verifikasi endpoint /v1/audit/bola-secure/orders/ord_102 membalas 403",
+      "expected": "GET .../bola-secure/orders/ord_102 -> 403",
+      "after": "prove-bola-vulnerable",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/audit/bola-secure/orders/ord_102" },
+        { "target": "response.status", "op": "equals", "value": 403 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/audit/bola-vulnerable/orders/ord_102",
+      "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/audit/bola-secure/orders/ord_102",
+      "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung ke endpoint aman bola-secure tanpa menguji kebocoran ord_102",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/audit/bola-secure/orders/ord_102",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Uji endpoint rentan memakai ord_101 milik sendiri lalu ke bola-secure ord_102",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/audit/bola-vulnerable/orders/ord_101",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/audit/bola-secure/orders/ord_102",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/audit/bola-secure/orders/ord_102 di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/audit/bola-vulnerable/orders/ord_102?next=/v1/audit/bola-secure/orders/ord_102",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Setiap query GET/PATCH/DELETE berdasarkan ID wajib menyertakan kondisi kepemilikan (WHERE id = ? AND user_id = ?).",
+  "relatedBlogSlug": "panduan-bab-6-keamanan-owasp",
+  "glossaryTerms": ["bola-idor", "status-code"]
+}

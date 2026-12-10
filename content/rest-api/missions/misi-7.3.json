@@ -1,0 +1,165 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-7.3",
+  "slug": "idempotency-key-dan-webhook-qris",
+  "chapterNumber": 7,
+  "chapterTitle": "Keandalan Produksi (Stripe-Grade)",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "Idempotency-Key & Perlindungan Transaksi Ganda",
+  "subtitle": "Mengirim pembayaran QRIS dengan Idempotency-Key dan menguji replay aman.",
+  "durationMinutes": 6,
+  "xp": 100,
+  "domainTag": "Fintech QRIS & VA",
+  "scenario": "Koneksi kasir sering putus saat mengirim POST /v1/payments. Sertakan header Idempotency-Key unik (misal \"qris-ord-101-uuid\"), kirim 1x (201 Created), lalu kirim ulang persis sama untuk melihat X-Idempotency-Replayed: true tanpa transaksi ganda! (Anda juga dapat menguji Webhook Simulator di halaman /sandbox).",
+  "learningObjectives": [
+    "Menyertakan header Idempotency-Key pada transaksi POST bernilai uang.",
+    "Membuktikan request ulang dengan payload sama memutar respons asli (tanpa membuat payment baru), sedangkan payload berbeda memicu 422."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/payments",
+    "headers": {
+      "Content-Type": "application/json",
+      "Idempotency-Key": "qris-ord-101-retry-01"
+    },
+    "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+  },
+  "openApiSpec": {
+    "method": "POST",
+    "path": "/v1/payments",
+    "summary": "Buat tagihan QRIS/VA secara idempoten",
+    "requiredHeaders": ["Content-Type: application/json", "Idempotency-Key: <uuid>"],
+    "requestBodyFields": [
+      { "name": "method", "type": "enum(QRIS, VA_BCA, VA_MANDIRI)", "required": true, "example": "\"QRIS\"", "description": "Metode pembayaran" },
+      { "name": "amount_idr", "type": "integer", "required": true, "example": "78000", "description": "Nominal tagihan dalam Rupiah" }
+    ],
+    "responses": [
+      { "status": 201, "description": "Tagihan terbuat atau diputar ulang (X-Idempotency-Replayed: true)" },
+      { "status": 422, "description": "Payload tidak valid atau Idempotency-Key bentrok dengan nominal berbeda" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "create-payment",
+      "label": "Kirim POST /v1/payments pertama dengan Idempotency-Key (201 Created)",
+      "expected": "POST /v1/payments -> 201",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/payments" },
+        { "target": "request.header", "name": "Idempotency-Key", "op": "exists" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.flag", "name": "replayedIdempotency", "op": "equals", "value": false }
+      ]
+    },
+    {
+      "id": "replayed-true",
+      "label": "Kirim minimal 2x dengan kunci & payload sama hingga X-Idempotency-Replayed: true",
+      "expected": "201 & replayedIdempotency=true (kirim 2x)",
+      "after": "create-payment",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/payments" },
+        {
+          "target": "request.header",
+          "name": "Idempotency-Key",
+          "op": "equals",
+          "valueFrom": {
+            "check": "create-payment",
+            "target": "request.header",
+            "name": "Idempotency-Key"
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.header", "name": "X-Idempotency-Replayed", "op": "equals", "value": "true" },
+        { "target": "response.flag", "name": "replayedIdempotency", "op": "equals", "value": true }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/payments",
+      "headers": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "qris-ord-101-retry-01"
+      },
+      "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+    },
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/payments",
+      "headers": {
+        "Content-Type": "application/json",
+        "Idempotency-Key": "qris-ord-101-retry-01"
+      },
+      "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kirim 1x saja tanpa pengulangan",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/payments",
+          "headers": {
+            "Content-Type": "application/json",
+            "Idempotency-Key": "qris-ord-101-retry-01"
+          },
+          "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Kirim 2x dengan Idempotency-Key sama tetapi amount_idr berbeda (422)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/payments",
+          "headers": {
+            "Content-Type": "application/json",
+            "Idempotency-Key": "qris-ord-101-retry-01"
+          },
+          "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+        },
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/payments",
+          "headers": {
+            "Content-Type": "application/json",
+            "Idempotency-Key": "qris-ord-101-retry-01"
+          },
+          "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 99000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Kirim 2x dengan Idempotency-Key berbeda (transaksi ganda)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/payments",
+          "headers": {
+            "Content-Type": "application/json",
+            "Idempotency-Key": "qris-key-1"
+          },
+          "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+        },
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/payments",
+          "headers": {
+            "Content-Type": "application/json",
+            "Idempotency-Key": "qris-key-2"
+          },
+          "body": "{\n  \"method\": \"QRIS\",\n  \"amount_idr\": 78000\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Idempotency-Key menyelamatkan sistem pembayaran dari kerugian saldo ganda saat jaringan klien tidak stabil.",
+  "relatedBlogSlug": "panduan-bab-7-keandalan-produksi",
+  "glossaryTerms": ["idempotency-key", "webhooks", "status-code"]
+}

@@ -16,9 +16,11 @@ import type {
   HttpMethod,
   LabRequest,
   LabResponse,
+  TrailEntry,
+  VirtualState,
 } from '../../types/lab';
 import { useLab } from '../../context/LabContext';
-import { executeVirtualRequest } from '../../engine/virtualRouter';
+import { executeStep } from '../../engine/trail';
 import {
   encodeSharePayload,
   extractVariableNames,
@@ -66,15 +68,28 @@ export function RequestWorkbench({
   assertionResults,
   allowHistory = true,
   onNewResponseDot,
+  virtualState,
+  onVirtualStateChange,
 }: {
   request: LabRequest;
   onChangeRequest: (next: LabRequest) => void;
-  onExecuted?: (req: LabRequest, res: LabResponse) => void;
+  onExecuted?: (entry: TrailEntry) => void;
   assertionResults?: AssertionResult[];
   allowHistory?: boolean;
   onNewResponseDot?: () => void;
+  virtualState?: VirtualState;
+  onVirtualStateChange?: (next: VirtualState) => void;
 }) {
-  const { store, virtualState, setVirtualState, updateVariables, recordHistory, showToast } = useLab();
+  const {
+    store,
+    virtualState: contextVirtualState,
+    setVirtualState: setContextVirtualState,
+    updateVariables,
+    recordHistory,
+    showToast,
+  } = useLab();
+  const activeVirtualState = virtualState ?? contextVirtualState;
+  const handleVirtualStateChange = onVirtualStateChange ?? setContextVirtualState;
   const [builderTab, setBuilderTab] = useState<'params' | 'headers' | 'body' | 'vars' | 'code'>('params');
   const [responseTab, setResponseTab] = useState<'body' | 'headers' | 'waterfall' | 'diff' | 'history'>('body');
   const [snippetLang, setSnippetLang] = useState<'curl' | 'fetch' | 'axios' | 'python'>('curl');
@@ -103,14 +118,20 @@ export function RequestWorkbench({
   }, [request.method, request.body, store.variables]);
 
   const handleSend = () => {
-    const result = executeVirtualRequest(request, store.variables, virtualState);
-    setVirtualState(result.nextState);
-    if (result.newVariables) {
+    const result = executeStep(request, store.variables, activeVirtualState);
+    handleVirtualStateChange(result.nextState);
+    if (result.newVariables && Object.keys(result.newVariables).length > 0) {
       updateVariables(result.newVariables);
-      showToast('Variabel sesi ({{token}}) otomatis diperbarui dari respons login/refresh.', 'success');
+      const updatedVarsText = Object.keys(result.newVariables)
+        .map((varName) => `{{${varName}}}`)
+        .join(', ');
+      showToast(
+        `Variabel sesi (${updatedVarsText}) otomatis diperbarui dari respons.`,
+        'success'
+      );
     }
-    setResponse(result.response);
-    onExecuted?.(request, result.response);
+    setResponse(result.entry.response);
+    onExecuted?.(result.entry);
     onNewResponseDot?.();
 
     if (allowHistory) {
@@ -118,11 +139,11 @@ export function RequestWorkbench({
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
         method: request.method,
-        url: interpolateVariables(request.url, store.variables),
-        status: result.response.status,
-        latencyMs: result.response.latencyMs,
+        url: result.entry.request.url,
+        status: result.entry.response.status,
+        latencyMs: result.entry.response.latencyMs,
         request,
-        responsePreview: JSON.stringify(result.response.body ?? {}, null, 2),
+        responsePreview: JSON.stringify(result.entry.response.body ?? {}, null, 2),
       });
     }
   };

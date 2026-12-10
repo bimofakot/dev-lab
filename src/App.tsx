@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { ErrorBoundary } from './components/ui/Primitives';
 import { LabProvider } from './context/LabContext';
 import { AppShell } from './components/layout/AppShell';
@@ -45,6 +45,11 @@ function RouteSkeleton() {
   );
 }
 
+function KeyedMissionPage() {
+  const { missionSlug } = useParams<{ missionSlug: string }>();
+  return <MissionPage key={missionSlug ?? 'default'} />;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
@@ -56,7 +61,7 @@ export default function App() {
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/track" element={<Navigate to="/track/rest-api" replace />} />
                 <Route path="/track/rest-api" element={<TrackPage />} />
-                <Route path="/track/rest-api/mission/:missionSlug" element={<MissionPage />} />
+                <Route path="/track/rest-api/mission/:missionSlug" element={<KeyedMissionPage />} />
                 <Route path="/sandbox" element={<SandboxPage />} />
                 <Route path="/blog" element={<BlogPage />} />
                 <Route path="/blog/:slug" element={<BlogPage />} />

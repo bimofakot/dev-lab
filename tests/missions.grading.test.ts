@@ -1,54 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { TRACK_REST_API_ITEMS } from '../src/data/curriculum';
-import { createInitialVirtualState, executeVirtualRequest } from '../src/engine/virtualRouter';
-import { DEFAULT_VARIABLES } from '../src/utils/storage';
+import { gradeMission } from '../src/engine/grader';
+import { runSteps } from '../src/engine/trail';
 
 const missions = TRACK_REST_API_ITEMS.filter((item) => item.type === 'mission');
-const missionsWithQuickFill = missions.filter((item) => item.quickFillRequest !== undefined);
 
-describe('Penilaian misi: kondisi awal tidak lulus', () => {
-  it.each(missions.map((mission) => [mission.itemCode, mission] as const))(
-    '%s: initialRequest tidak meluluskan semua assertions',
-    (_itemCode, mission) => {
-      expect(mission.assertions.length).toBeGreaterThan(0);
-
-      const { response, nextState } = executeVirtualRequest(
-        mission.initialRequest,
-        DEFAULT_VARIABLES,
-        createInitialVirtualState()
-      );
-
-      const results = mission.assertions.map((assertion) => ({
-        id: assertion.id,
-        label: assertion.label,
-        ...assertion.evaluate(mission.initialRequest, response, nextState),
-      }));
-
-      const allPass = results.every((result) => result.pass);
-      expect(allPass).toBe(false);
+describe('Penilaian seluruh 25 misi berbasis data (runSteps + gradeMission)', () => {
+  it('memiliki tepat 25 misi berbasis checks, key, dan shortcuts', () => {
+    expect(missions).toHaveLength(25);
+    for (const mission of missions) {
+      expect(mission.checks?.length ?? 0, `${mission.itemCode} harus punya checks`).toBeGreaterThanOrEqual(1);
+      expect(mission.key?.length ?? 0, `${mission.itemCode} harus punya key`).toBeGreaterThanOrEqual(1);
+      expect(mission.shortcuts?.length ?? 0, `${mission.itemCode} harus punya shortcuts`).toBeGreaterThanOrEqual(1);
     }
-  );
-});
+  });
 
-describe('Penilaian misi: kunci quickFillRequest lulus', () => {
-  it.each(missionsWithQuickFill.map((mission) => [mission.itemCode, mission] as const))(
-    '%s: quickFillRequest meluluskan semua assertions',
-    (_itemCode, mission) => {
-      const quickFill = mission.quickFillRequest!;
-      const { response, nextState } = executeVirtualRequest(
-        quickFill,
-        DEFAULT_VARIABLES,
-        createInitialVirtualState()
-      );
+  for (const mission of missions) {
+    it(`${mission.itemCode}: kunci lulus semua check`, () => {
+      const trail = runSteps(mission.key ?? []);
+      const results = gradeMission(mission, trail);
+      const failed = results.filter((r) => !r.pass);
+      expect(
+        failed,
+        `Check gagal untuk kunci ${mission.itemCode}: ${failed.map((f) => `${f.id} (${f.actual})`).join('; ')}`
+      ).toEqual([]);
+    });
 
-      const results = mission.assertions.map((assertion) => ({
-        id: assertion.id,
-        label: assertion.label,
-        ...assertion.evaluate(quickFill, response, nextState),
-      }));
+    it(`${mission.itemCode}: initialRequest tidak meluluskan semua check`, () => {
+      const trail = runSteps([mission.initialRequest]);
+      const results = gradeMission(mission, trail);
+      expect(results.every((r) => r.pass)).toBe(false);
+    });
 
-      const failed = results.filter((result) => !result.pass);
-      expect(failed, `Assertions gagal untuk ${mission.itemCode}: ${failed.map((f) => f.label).join('; ')}`).toEqual([]);
+    for (const shortcut of mission.shortcuts ?? []) {
+      it(`${mission.itemCode} — jalan pintas "${shortcut.name}" tidak meluluskan semua check`, () => {
+        const trail = runSteps(shortcut.steps);
+        const results = gradeMission(mission, trail);
+        expect(results.every((r) => r.pass)).toBe(false);
+      });
     }
-  );
+  }
 });

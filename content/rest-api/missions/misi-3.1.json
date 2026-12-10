@@ -1,0 +1,94 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.1",
+  "slug": "post-buat-resi-201",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "POST Membuat Resi Baru (201 Created)",
+  "subtitle": "Mengirim JSON Body beserta header Content-Type yang wajib.",
+  "durationMinutes": 5,
+  "xp": 65,
+  "domainTag": "Logistik Nusantara",
+  "scenario": "Gudang Bandung mengirim paket kopi ke Yogyakarta (berat 1200 gram) via kurir \"JNE Reguler\". Terbitkan resi baru lewat POST /v1/shipments dan pastikan header Content-Type: application/json terpasang.",
+  "learningObjectives": [
+    "Mengirim method POST dengan header Content-Type: application/json.",
+    "Menerima status 201 Created dan header Location menuju resource baru."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/shipments",
+    "headers": {},
+    "body": "{\n  \"courier\": \"JNE Reguler\",\n  \"origin\": \"Bandung\",\n  \"destination\": \"Yogyakarta\",\n  \"weight_gram\": 1200\n}"
+  },
+  "checks": [
+    {
+      "id": "method-post",
+      "label": "Gunakan method POST ke /v1/shipments",
+      "expected": "POST /v1/shipments",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipments" }
+      ]
+    },
+    {
+      "id": "status-201",
+      "label": "Server membalas 201 Created beserta Location header",
+      "expected": "201 dengan Location header",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipments" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.header", "name": "Location", "op": "exists" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/shipments",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\n  \"courier\": \"JNE Reguler\",\n  \"origin\": \"Bandung\",\n  \"destination\": \"Yogyakarta\",\n  \"weight_gram\": 1200\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tanpa header Content-Type (415)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/shipments",
+          "headers": {},
+          "body": "{\n  \"courier\": \"JNE Reguler\",\n  \"origin\": \"Bandung\",\n  \"destination\": \"Yogyakarta\",\n  \"weight_gram\": 1200\n}"
+        }
+      ]
+    },
+    {
+      "name": "Field wajib weight_gram bernilai 0 (422)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/shipments",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"courier\": \"JNE Reguler\",\n  \"origin\": \"Bandung\",\n  \"destination\": \"Yogyakarta\",\n  \"weight_gram\": 0\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/shipments di query string /v1/products",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/shipments",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Gunakan 201 Created untuk pembuatan resource baru dan sertakan header Location agar klien tahu URL resource yang baru lahir.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["payload", "header", "status-code"]
+}

@@ -1,6 +1,6 @@
 # Panduan Kontribusi (`dev-lab`)
 
-Terima kasih sudah tertarik ikut membangun **Massbim Dev Lab**! Saat ini kontribusi eksternal yang dibuka adalah **tingkat 1**—meliputi perbaikan *typo*, penyempurnaan teks dan kejelasan materi Bahasa Indonesia, penambahan atau perbaikan artikel blog, serta penyempurnaan glosarium. Kontribusi kode penilai misi (`.ts`) **tidak dibuka** untuk kontributor luar; jalur kontribusi misi nantinya akan dibuka berbasis data tervalidasi.
+Terima kasih sudah tertarik ikut membangun **Massbim Dev Lab**! Saat ini kontribusi eksternal yang dibuka adalah **tingkat 1**—meliputi perbaikan *typo*, penyempurnaan teks dan kejelasan materi Bahasa Indonesia (termasuk teks naratif pada data misi di `content/rest-api/missions/*.json`), penambahan atau perbaikan artikel blog, serta penyempurnaan glosarium. Kontribusi kode penilai misi (`src/engine/*.ts`) **tidak dibuka** untuk kontributor luar; seluruh misi kini berbentuk data JSON tervalidasi skema Zod di `content/rest-api/missions/*.json` tanpa fungsi TypeScript.
 
 ## Cara Berkontribusi
 

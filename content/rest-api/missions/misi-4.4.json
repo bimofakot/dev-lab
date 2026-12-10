@@ -1,0 +1,124 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-4.4",
+  "slug": "refresh-token-flow",
+  "chapterNumber": 4,
+  "chapterTitle": "Autentikasi, Otorisasi & Variabel",
+  "orderInChapter": 4,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Token Kedaluwarsa & Refresh Token Flow",
+  "subtitle": "Memperbarui access_token tanpa memaksa pengguna mengetik ulang password.",
+  "durationMinutes": 6,
+  "xp": 90,
+  "domainTag": "Sesi Aplikasi Mobile",
+  "scenario": "Permintaan awal memakai token kadaluarsa ms_tok_kasir_expired sehingga server membalas 401 TOKEN_EXPIRED. Tukar refresh_token (\"ms_ref_kasir_2026\") ke POST /v1/auth/refresh untuk mengisi {{token}} baru, lalu panggil ulang GET /v1/orders.",
+  "learningObjectives": [
+    "Mengenali error TOKEN_EXPIRED dari API.",
+    "Menjalankan POST /v1/auth/refresh lalu mengulang request GET /v1/orders dengan Bearer {{token}}."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/orders",
+    "headers": { "Authorization": "Bearer ms_tok_kasir_expired" },
+    "body": ""
+  },
+  "hints": [
+    "Konsep: Access token berumur pendek demi keamanan; saat habis, klien menukar refresh_token di endpoint /v1/auth/refresh.",
+    "Bagian yang dicek: Kirim POST ke {{base_url}}/v1/auth/refresh dengan body {\"refresh_token\": \"ms_ref_kasir_2026\"}.",
+    "Pola serupa: Setelah /v1/auth/refresh membalas 200, kirim GET {{base_url}}/v1/orders dengan Authorization: Bearer {{token}}."
+  ],
+  "checks": [
+    {
+      "id": "refresh-ok",
+      "label": "Tukar refresh_token di POST /v1/auth/refresh (200 OK)",
+      "expected": "POST /v1/auth/refresh -> 200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/auth/refresh" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "access_token", "op": "exists" }
+      ]
+    },
+    {
+      "id": "orders-200",
+      "label": "Panggil ulang GET /v1/orders dengan token hasil refresh (200 OK)",
+      "expected": "GET /v1/orders -> 200 dengan token baru",
+      "after": "refresh-ok",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/orders" },
+        {
+          "target": "request.header",
+          "name": "Authorization",
+          "op": "equals",
+          "valueFrom": {
+            "check": "refresh-ok",
+            "target": "response.body",
+            "path": "access_token",
+            "prefix": "Bearer "
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/auth/refresh",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\"refresh_token\": \"ms_ref_kasir_2026\"}"
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/orders",
+      "headers": { "Authorization": "Bearer {{token}}" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung pakai token aktif lain ms_tok_kasir_active tanpa refresh",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Ketik token hasil refresh ms_tok_kasir_refreshed tanpa refresh",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_refreshed" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Refresh dengan refresh_token salah lalu GET /v1/orders pakai token lain",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/auth/refresh",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"refresh_token\": \"ms_ref_salah\"}"
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Interceptor HTTP modern (seperti Axios/Fetch wrapper) otomatis melakukan refresh token secara diam-diam di balik layar saat menerima 401.",
+  "relatedBlogSlug": "panduan-bab-4-auth-dan-token",
+  "glossaryTerms": ["bearer-token", "status-code"]
+}

@@ -1,0 +1,100 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-4.1",
+  "slug": "x-api-key-dan-variabel",
+  "chapterNumber": 4,
+  "chapterTitle": "Autentikasi, Otorisasi & Variabel",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "X-API-Key & Penggunaan Variabel {{api_key}}",
+  "subtitle": "Mengautentikasi aplikasi klien saat mengakses API Cek Ongkir.",
+  "durationMinutes": 5,
+  "xp": 75,
+  "domainTag": "API Cek Ongkir Publik",
+  "scenario": "Endpoint GET /v1/shipping/rates?origin=Bandung&destination=Surabaya menolak permintaan anonim dengan 401. Sertakan header X-API-Key menggunakan variabel {{api_key}} tanpa mengetik kunci secara mentah.",
+  "learningObjectives": [
+    "Mengirim API Key lewat Header (bukan di URL Query).",
+    "Memanfaatkan variabel {{api_key}} di Request Builder."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/shipping/rates?origin=Bandung&destination=Surabaya",
+    "headers": {},
+    "body": ""
+  },
+  "hints": [
+    "Konsep: API publik identifikasi aplikasi umumnya membaca kunci dari custom HTTP Header seperti X-API-Key.",
+    "Bagian yang dicek: Buka tab Headers, tambahkan baris baru dengan nama key X-API-Key.",
+    "Pola serupa: Isi value header X-API-Key dengan {{api_key}} lalu kirim ulang request."
+  ],
+  "checks": [
+    {
+      "id": "uses-var",
+      "label": "Header X-API-Key menggunakan variabel {{api_key}} (bukan kunci mentah)",
+      "expected": "X-API-Key: {{api_key}}",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipping/rates" },
+        { "target": "request.rawHeader", "name": "X-API-Key", "op": "equals", "value": "{{api_key}}" }
+      ]
+    },
+    {
+      "id": "status-200",
+      "label": "Berhasil mendapat daftar tarif ongkir (200 OK)",
+      "expected": "200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipping/rates" },
+        { "target": "request.rawHeader", "name": "X-API-Key", "op": "equals", "value": "{{api_key}}" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/shipping/rates?origin=Bandung&destination=Surabaya",
+      "headers": { "X-API-Key": "{{api_key}}" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mengetik nilai kunci mentah ms_pub_ongkir_2026 tanpa {{api_key}}",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/shipping/rates?origin=Bandung&destination=Surabaya",
+          "headers": { "X-API-Key": "ms_pub_ongkir_2026" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Kirim API key lewat query parameter ?api_key={{api_key}}",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/shipping/rates?origin=Bandung&destination=Surabaya&api_key={{api_key}}",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Method salah POST ke /v1/shipping/rates",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/shipping/rates?origin=Bandung&destination=Surabaya",
+          "headers": { "X-API-Key": "{{api_key}}" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Jangan pernah commit nilai API Key asli ke kode frontend/Git publik—simpan sebagai variabel lingkungan.",
+  "relatedBlogSlug": "panduan-bab-4-auth-dan-token",
+  "glossaryTerms": ["api-key", "header", "pii"]
+}

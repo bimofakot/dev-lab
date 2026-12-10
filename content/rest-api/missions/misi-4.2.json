@@ -1,0 +1,124 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-4.2",
+  "slug": "chained-login-bearer-token",
+  "chapterNumber": 4,
+  "chapterTitle": "Autentikasi, Otorisasi & Variabel",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Chained Request: Login → Bearer Token",
+  "subtitle": "Mendapat access_token dari login lalu menggunakannya untuk membaca /v1/orders.",
+  "durationMinutes": 6,
+  "xp": 85,
+  "domainTag": "Autentikasi Kasir POS",
+  "scenario": "Langkah 1: Login ke POST /v1/auth/login memakai {\"email\":\"kasir@warung.id\",\"password\":\"kopi2026\"} agar variabel {{token}} otomatis terisi. Langkah 2: Panggil GET /v1/orders dengan header Authorization: Bearer {{token}}.",
+  "learningObjectives": [
+    "Menjalankan alur berantai (chained request) antara endpoint login dan endpoint terproteksi.",
+    "Menggunakan format standar Authorization: Bearer <token>."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/auth/login",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\n  \"email\": \"kasir@warung.id\",\n  \"password\": \"kopi2026\"\n}"
+  },
+  "hints": [
+    "Konsep: Endpoint terproteksi memeriksa header standar Authorization diawali kata kunci Bearer diikuti spasi dan token.",
+    "Bagian yang dicek: Setelah POST /v1/auth/login berhasil 200, ganti method jadi GET ke {{base_url}}/v1/orders.",
+    "Pola serupa: Tambahkan header Authorization dengan isi Bearer {{token}}."
+  ],
+  "checks": [
+    {
+      "id": "login-200",
+      "label": "Login ke POST /v1/auth/login berhasil mendapat access_token (200 OK)",
+      "expected": "POST /v1/auth/login -> 200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/auth/login" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "access_token", "op": "exists" }
+      ]
+    },
+    {
+      "id": "orders-endpoint",
+      "label": "Memanggil GET {{base_url}}/v1/orders dengan Bearer Token hasil login (200 OK)",
+      "expected": "GET /v1/orders -> 200 dengan Bearer {{token}}",
+      "after": "login-200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/orders" },
+        {
+          "target": "request.header",
+          "name": "Authorization",
+          "op": "equals",
+          "valueFrom": {
+            "check": "login-200",
+            "target": "response.body",
+            "path": "access_token",
+            "prefix": "Bearer "
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/auth/login",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\n  \"email\": \"kasir@warung.id\",\n  \"password\": \"kopi2026\"\n}"
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/orders",
+      "headers": { "Authorization": "Bearer {{token}}" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung GET /v1/orders dengan ms_tok_kasir_active tanpa login",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Langsung GET /v1/orders dengan token admin tanpa login",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_admin_active" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Login gagal (401) lalu langsung GET /v1/orders dengan token statis",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/auth/login",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"email\": \"kasir@warung.id\",\n  \"password\": \"salah\"\n}"
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Authorization": "Bearer ms_tok_kasir_active" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Pola Bearer Token bersifat stateless: server memverifikasi token di setiap request tanpa menyimpan sesi di memori.",
+  "relatedBlogSlug": "panduan-bab-4-auth-dan-token",
+  "glossaryTerms": ["bearer-token", "header"]
+}

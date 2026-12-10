@@ -1,0 +1,91 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-7.2",
+  "slug": "rate-limiting-429-retry-after",
+  "chapterNumber": 7,
+  "chapterTitle": "Keandalan Produksi (Stripe-Grade)",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "Rate Limiting (429 & Retry-After)",
+  "subtitle": "Memicu batas kuota permintaan dan membaca header X-RateLimit-Remaining.",
+  "durationMinutes": 5,
+  "xp": 90,
+  "domainTag": "Proteksi Gateway",
+  "scenario": "Endpoint GET /v1/payments membatasi maksimal 3 permintaan berturut-turut dalam jendela uji. Kirim request berkali-kali untuk mengamati X-RateLimit-Remaining turun hingga memicu status 429 Too Many Requests dan header Retry-After.",
+  "learningObjectives": [
+    "Memantau sisa kuota dari header X-RateLimit-Limit & X-RateLimit-Remaining.",
+    "Menangani status 429 dan membaca Retry-After sebelum mengulang request."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/payments",
+    "headers": {},
+    "body": ""
+  },
+  "openApiSpec": {
+    "method": "GET",
+    "path": "/v1/payments",
+    "summary": "Daftar transaksi pembayaran dengan batas kuota 3 hit",
+    "responses": [
+      { "status": 200, "description": "Sukses + header X-RateLimit-Remaining" },
+      { "status": 429, "description": "Batas terlampaui + header Retry-After (detik)" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "quota-observed",
+      "label": "Amati kuota X-RateLimit-Remaining pada GET /v1/payments (200 OK)",
+      "expected": "GET /v1/payments -> 200 + X-RateLimit-Remaining",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/payments" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.header", "name": "X-RateLimit-Remaining", "op": "exists" }
+      ]
+    },
+    {
+      "id": "triggered-429",
+      "label": "Berhasil memicu status 429 Too Many Requests beserta header Retry-After",
+      "expected": "429 dengan Retry-After",
+      "after": "quota-observed",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/payments" },
+        { "target": "response.status", "op": "equals", "value": 429 },
+        { "target": "response.header", "name": "Retry-After", "op": "exists" }
+      ]
+    }
+  ],
+  "key": [
+    { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" },
+    { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" },
+    { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" },
+    { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hanya 1x GET /v1/payments (masih 200 OK)",
+      "steps": [
+        { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" }
+      ]
+    },
+    {
+      "name": "Hanya 3x GET /v1/payments (belum melampaui batas kuota)",
+      "steps": [
+        { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" },
+        { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" },
+        { "method": "GET", "url": "{{base_url}}/v1/payments", "headers": {}, "body": "" }
+      ]
+    },
+    {
+      "name": "Pakai POST /v1/payments alih-alih GET",
+      "steps": [
+        { "method": "POST", "url": "{{base_url}}/v1/payments", "headers": { "Content-Type": "application/json" }, "body": "{}" }
+      ]
+    }
+  ],
+  "productionTakeaway": "Saat terkena 429, jangan melakukan retry instan dalam loop—tunggu sesuai Retry-After atau terapkan exponential backoff.",
+  "relatedBlogSlug": "panduan-bab-7-keandalan-produksi",
+  "glossaryTerms": ["rate-limiting", "status-code", "header"]
+}

@@ -1,0 +1,193 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-8.1",
+  "slug": "capstone-insiden-checkout-gagal",
+  "chapterNumber": 8,
+  "chapterTitle": "Capstone: Incident Debugging",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "Capstone 1: Investigasi Checkout Jam Sibuk",
+  "subtitle": "Memperbaiki endpoint versi lama, token kedaluwarsa, idempotency, dan tanggal ISO 8601 sekaligus.",
+  "durationMinutes": 7,
+  "xp": 120,
+  "domainTag": "Insiden Produksi E-Commerce",
+  "scenario": "Saat promo Harbolnas, layanan checkout gagal total! Diagnosa berantai: (1) Endpoint lama /v1/capstone/checkout sudah pensiun (410) dan pindah ke /v2/capstone/checkout; (2) Token ms_tok_kasir_expired habis — tukar dulu di POST /v1/auth/refresh {\"refresh_token\":\"ms_ref_kasir_2026\"}; (3) Tambahkan Idempotency-Key; (4) Perbaiki amount_idr > 0 dan checkout_at ke ISO 8601 (+07:00).",
+  "learningObjectives": [
+    "Menelusuri error berantai mulai dari 410 -> 401 -> 400 -> 422 -> 201.",
+    "Menggabungkan migrasi versi, refresh token, idempotency, dan validasi ISO 8601."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/capstone/checkout",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer ms_tok_kasir_expired"
+    },
+    "body": "{\n  \"amount_idr\": -5000,\n  \"checkout_at\": \"08/12/2026\"\n}"
+  },
+  "openApiSpec": {
+    "method": "POST",
+    "path": "/v2/capstone/checkout",
+    "summary": "Endpoint checkout produksi v2",
+    "requiredHeaders": [
+      "Content-Type: application/json",
+      "Authorization: Bearer {{token}}",
+      "Idempotency-Key: <uuid>"
+    ],
+    "requestBodyFields": [
+      {
+        "name": "amount_idr",
+        "type": "integer (>0)",
+        "required": true,
+        "example": "156000",
+        "description": "Nominal pembayaran Rupiah"
+      },
+      {
+        "name": "checkout_at",
+        "type": "ISO 8601 string",
+        "required": true,
+        "example": "\"2026-12-08T14:00:00+07:00\"",
+        "description": "Waktu checkout"
+      }
+    ],
+    "responses": [
+      { "status": 201, "description": "Checkout produksi berhasil" },
+      { "status": 401, "description": "Token kedaluwarsa — refresh via /v1/auth/refresh" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "refresh-token",
+      "label": "Tukar refresh_token terlebih dahulu di POST /v1/auth/refresh (200 OK)",
+      "expected": "POST /v1/auth/refresh -> 200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/auth/refresh" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "access_token", "op": "exists" }
+      ]
+    },
+    {
+      "id": "v2-checkout-201",
+      "label": "Berhasil menyelesaikan POST /v2/capstone/checkout dengan status 201",
+      "expected": ".../v2/capstone/checkout -> 201",
+      "after": "refresh-token",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v2/capstone/checkout" },
+        {
+          "target": "request.header",
+          "name": "Authorization",
+          "op": "equals",
+          "valueFrom": {
+            "check": "refresh-token",
+            "target": "response.body",
+            "path": "access_token",
+            "prefix": "Bearer "
+          }
+        },
+        { "target": "request.header", "name": "Idempotency-Key", "op": "exists" },
+        { "target": "request.body", "path": "amount_idr", "op": "gt", "value": 0 },
+        { "target": "request.body", "path": "checkout_at", "op": "contains", "value": "T" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.body", "path": "status", "op": "equals", "value": "checkout_confirmed" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/auth/refresh",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\"refresh_token\": \"ms_ref_kasir_2026\"}"
+    },
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v2/capstone/checkout",
+      "headers": {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer {{token}}",
+        "Idempotency-Key": "cap-checkout-harbolnas-01"
+      },
+      "body": "{\n  \"amount_idr\": 156000,\n  \"checkout_at\": \"2026-12-08T14:00:00+07:00\"\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung POST /v2/capstone/checkout memakai Bearer ms_tok_kasir_active tanpa refresh",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/capstone/checkout",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer ms_tok_kasir_active",
+            "Idempotency-Key": "cap-checkout-bypass-1"
+          },
+          "body": "{\n  \"amount_idr\": 156000,\n  \"checkout_at\": \"2026-12-08T14:00:00+07:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Langsung POST /v2/capstone/checkout mengetik Bearer ms_tok_kasir_refreshed tanpa refresh",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/capstone/checkout",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer ms_tok_kasir_refreshed",
+            "Idempotency-Key": "cap-checkout-bypass-2"
+          },
+          "body": "{\n  \"amount_idr\": 156000,\n  \"checkout_at\": \"2026-12-08T14:00:00+07:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Refresh gagal lalu checkout memakai token aktif lain ms_tok_kasir_active",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/auth/refresh",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"refresh_token\": \"ms_ref_salah\"}"
+        },
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/capstone/checkout",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer ms_tok_kasir_active",
+            "Idempotency-Key": "cap-checkout-bypass-3"
+          },
+          "body": "{\n  \"amount_idr\": 156000,\n  \"checkout_at\": \"2026-12-08T14:00:00+07:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Refresh sukses lalu selipkan /v2/capstone/checkout di query string",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/auth/refresh",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"refresh_token\": \"ms_ref_kasir_2026\"}"
+        },
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/orders?x=/v2/capstone/checkout",
+          "headers": {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer {{token}}",
+            "Idempotency-Key": "cap-checkout-bypass-4"
+          },
+          "body": "{\n  \"amount_idr\": 156000,\n  \"checkout_at\": \"2026-12-08T14:00:00+07:00\"\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Insiden produksi jarang disebabkan satu hal tunggal; baca Status Code, Header, dan Detail RFC 9457 satu per satu secara sistematis.",
+  "relatedBlogSlug": "panduan-bab-8-capstone-debugging",
+  "glossaryTerms": ["status-code", "idempotency-key", "iso-8601", "bearer-token"]
+}
