@@ -33,7 +33,7 @@ export function LandingPage() {
                   Kuasai REST API &amp; HTTP Lewat Praktik Nyata di Peramban
                 </h1>
                 <p className="max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                  Belajar bertahap dari nol hingga pola keandalan produksi (*RFC 9457*, *Cursor Pagination*, *OWASP API*, *Idempotency-Key*, dan *Webhook HMAC*) menggunakan studi kasus UMKM, QRIS, dan logistik Indonesia.
+                  Belajar bertahap dari nol hingga pola keandalan produksi (RFC 9457, Cursor Pagination, OWASP API, Idempotency-Key, dan Webhook HMAC) menggunakan studi kasus UMKM, QRIS, dan logistik Indonesia.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">

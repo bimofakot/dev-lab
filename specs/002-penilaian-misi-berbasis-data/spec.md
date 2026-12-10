@@ -6,7 +6,7 @@
 
 **Created**: 2026-12-10
 
-**Status**: Disetujui
+**Status**: Selesai
 
 **Input**: Ubah syarat lulus 25 misi REST API dari fungsi TypeScript menjadi data yang dinilai oleh katalog pemeriksa, nilai misi dari jejak langkah (bukan hanya request terakhir), dan lengkapi setiap misi dengan kunci, kondisi awal, dan minimal satu jalan pintas yang diuji otomatis, sesuai constitution prinsip II.
 
