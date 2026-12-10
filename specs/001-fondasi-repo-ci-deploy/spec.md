@@ -133,7 +133,7 @@ Pembaca README, PRD, QA checklist, CONTRIBUTING, dan template PR mendapat inform
 
 **Dokumen**
 
-- **FR-014**: README, `docs/PRD_v2.md` (sebelum diarsipkan), dan `ops/QA_CHECKLIST.md` MUST sinkron dengan keputusan: tema mengikuti pengaturan perangkat dengan tombol pengganti, materi API 33 langkah, dan penamaan jalur "Git & Terminal" vs "Linux CLI" yang konsisten.
+- **FR-014**: README, `docs/PRD_v2.md` (sebelum diarsipkan), dan `ops/QA_CHECKLIST.md` MUST sinkron dengan keputusan: tema mengikuti pengaturan perangkat dengan tombol pengganti, materi API 31 langkah saat ini, menjadi 33 setelah 2 misi baru (Bab 3 dan Bab 7), dan penamaan jalur "Git & Terminal" vs "Linux CLI" yang konsisten.
 - **FR-015**: `docs/PRD_v2.md` MUST dipindah ke `catatan/` dan `catatan/catatan-sinkronisasi.md` MUST mencatat perubahan fitur ini.
 - **FR-016**: `CONTRIBUTING.md` MUST tidak lagi mengundang kontribusi kode penilai `.ts`; kontribusi yang dibuka hanya tingkat 1 (typo, teks, artikel, glosarium).
 - **FR-017**: Template PR MUST memuat pernyataan lisensi kontribusi (MIT untuk kode, CC BY-SA 4.0 untuk materi) dan checklist kepatuhan constitution.
