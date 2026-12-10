@@ -1,0 +1,94 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-5.3",
+  "slug": "cors-dan-preflight-options",
+  "chapterNumber": 5,
+  "chapterTitle": "Kontrak OpenAPI, Versioning & CORS",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "CORS & Preflight (OPTIONS) di Browser",
+  "subtitle": "Memahami mengapa browser mengirim OPTIONS sebelum request lintas domain.",
+  "durationMinutes": 5,
+  "xp": 85,
+  "domainTag": "Integrasi Frontend–Backend",
+  "scenario": "Frontend di https://app.warungkita.id ingin mengirim request lintas domain ke API. Simulasikan pemeriksaan Preflight browser dengan method OPTIONS ke /v1/products beserta header Origin dan Access-Control-Request-Method.",
+  "learningObjectives": [
+    "Mengetahui alasan error CORS hanya terjadi di browser, bukan di Postman/cURL.",
+    "Memeriksa header Access-Control-Allow-Origin dan Access-Control-Allow-Methods pada respons 204."
+  ],
+  "initialRequest": {
+    "method": "OPTIONS",
+    "url": "{{base_url}}/v1/products",
+    "headers": {},
+    "body": ""
+  },
+  "hints": [
+    "Konsep: Sebelum browser mengizinkan request lintas origin dengan header kustom/JSON, ia bertanya dulu lewat OPTIONS.",
+    "Bagian yang dicek: Tambahkan header Origin (misal https://app.warungkita.id) dan Access-Control-Request-Method: POST.",
+    "Pola serupa: Pastikan Origin terisi lalu tekan Kirim agar server membalas 204 beserta header Access-Control-Allow-*."
+  ],
+  "checks": [
+    {
+      "id": "options-204",
+      "label": "Preflight OPTIONS lolos dengan 204 dan header Access-Control-Allow-Origin",
+      "expected": "OPTIONS /v1/products -> 204 dengan Access-Control-Allow-Origin",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "OPTIONS" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "request.header", "name": "Origin", "op": "exists" },
+        { "target": "response.status", "op": "equals", "value": 204 },
+        { "target": "response.header", "name": "Access-Control-Allow-Origin", "op": "exists" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "OPTIONS",
+      "url": "{{base_url}}/v1/products",
+      "headers": {
+        "Origin": "https://app.warungkita.id",
+        "Access-Control-Request-Method": "POST"
+      },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "OPTIONS tanpa header Origin (400)",
+      "steps": [
+        {
+          "method": "OPTIONS",
+          "url": "{{base_url}}/v1/products",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Kirim GET /v1/products dengan Origin (bukan preflight OPTIONS)",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products",
+          "headers": { "Origin": "https://app.warungkita.id" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "OPTIONS ke endpoint salah /v1/orders",
+      "steps": [
+        {
+          "method": "OPTIONS",
+          "url": "{{base_url}}/v1/orders",
+          "headers": { "Origin": "https://app.warungkita.id" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "CORS diatur di sisi server backend, bukan dimatikan di browser; selalu izinkan domain frontend tepercaya saja.",
+  "relatedBlogSlug": "panduan-bab-5-kontrak-dan-cors",
+  "glossaryTerms": ["cors", "header"]
+}

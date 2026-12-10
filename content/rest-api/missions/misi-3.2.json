@@ -1,0 +1,95 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.2",
+  "slug": "validasi-400-vs-422-rfc9457",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Validasi Input: 400 vs 422 (RFC 9457)",
+  "subtitle": "Memperbaiki JSON dan tanggal ISO 8601 pada form reservasi klinik.",
+  "durationMinutes": 5,
+  "xp": 70,
+  "domainTag": "Antrean Klinik Puskesmas",
+  "scenario": "Payload pendaftaran pasien awalnya memiliki sintaks rusak (400) dan tanggal non-standar \"12-12-2026\" (422). Perbaiki JSON dan ubah scheduled_at menjadi ISO 8601 lengkap (+07:00) hingga berhasil 201.",
+  "learningObjectives": [
+    "Membaca detail field error dari struktur RFC 9457 (errors[].field).",
+    "Mengirim scheduled_at dalam format ISO 8601 yang valid."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/appointments",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\n  \"patient_name\": \"Nadia Kusuma\",\n  \"clinic\": \"Poli Gigi\",\n  \"scheduled_at\": \"12-12-2026\",\n}"
+  },
+  "checks": [
+    {
+      "id": "status-201",
+      "label": "Reservasi berhasil dibuat dengan status 201 Created",
+      "expected": "201",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/appointments" },
+        { "target": "response.status", "op": "equals", "value": 201 }
+      ]
+    },
+    {
+      "id": "iso-valid",
+      "label": "Tanggal scheduled_at tersimpan dalam format ISO 8601",
+      "expected": "YYYY-MM-DDTHH:mm:ss+07:00",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/appointments" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.body", "path": "data.scheduledAt", "op": "contains", "value": "T" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/appointments",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\n  \"patient_name\": \"Nadia Kusuma\",\n  \"clinic\": \"Poli Gigi\",\n  \"scheduled_at\": \"2026-12-12T09:30:00+07:00\"\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "JSON valid tapi tanggal bukan ISO 8601 (422)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/appointments",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"patient_name\": \"Nadia Kusuma\",\n  \"clinic\": \"Poli Gigi\",\n  \"scheduled_at\": \"12-12-2026\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Field wajib clinic kosong (422)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/appointments",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"patient_name\": \"Nadia Kusuma\",\n  \"clinic\": \"\",\n  \"scheduled_at\": \"2026-12-12T09:30:00+07:00\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Method salah PUT ke /v1/appointments",
+      "steps": [
+        {
+          "method": "PUT",
+          "url": "{{base_url}}/v1/appointments",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"patient_name\": \"Nadia Kusuma\",\n  \"clinic\": \"Poli Gigi\",\n  \"scheduled_at\": \"2026-12-12T09:30:00+07:00\"\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "400 berarti parser gagal membaca sintaks; 422 berarti sintaks benar tapi aturan validasi bisnis gagal.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["rfc-9457", "iso-8601", "status-code"]
+}

@@ -14,6 +14,11 @@ Folder `catatan/` menyimpan arsip dan referensi internal proyek agar tetap teror
 - **Alur Branch & Deploy:** Branch `main` (preview + CI) → Pull Request ke `production` (terlindungi CI wajib lulus, tanpa force push) → deploy produksi Cloudflare Pages ke `lab.massbim.my.id`.
 - **Sinkronisasi Dokumen:** `README.md`, `ops/QA_CHECKLIST.md`, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`, serta pengarsipan `docs/PRD_v2.md` ke `catatan/PRD_v2.md`.
 
+## Ringkasan Fitur 002 — Penilaian Misi Berbasis Data dan Anti Jalan Pintas
+- **Data Misi JSON (`content/rest-api/missions/*.json`):** Ke-25 misi Bab 2–8 dipindahkan dari `src/data/curriculum.ts` menjadi berkas JSON murni (0 fungsi evaluasi) dengan validasi skema Zod `.strict()` (`src/data/missionSchema.ts`, `src/data/missions.ts`), menyisakan 6 fondasi Bab 1 di `src/data/curriculum.ts`.
+- **Katalog Penilai & Jejak Langkah:** Penilaian memakai katalog target dan operator tetap di `src/engine/grader.ts` (`gradeMission`, `nextKeyStep`, dukungan urutan `after`, referensi nilai lintas langkah `valueFrom`, dan `waitingFor`). Riwayat langkah per misi dieksekusi melalui `executeStep` / `runSteps` dan disimpan di `sessionStorage` (`massbim_lab_trail_v1:<itemCode>`, maks 30 langkah + snapshot `virtualState` lokal) melalui `src/engine/trail.ts`, terpisah dari Sandbox global.
+- **UI & Tes Otomatis Penuh:** `RequestWorkbench.tsx`, `MissionPage.tsx`, dan `App.tsx` mendukung jejak langkah, Reset Misi terisolasi, tombol *Isi Contoh* berlangkah, serta indikator `waitingFor` dengan ikon jam. Seluruh 25 misi diuji otomatis untuk 3 bukti (`key` lulus, `initialRequest` gagal, seluruh `shortcuts` gagal) di `tests/missions.data.test.ts`, `tests/missions.grading.test.ts`, `tests/grader.test.ts`, dan `tests/trail-storage.test.ts`.
+
 ## Alur Kerja Sinkronisasi
 1. **GitHub (`bimofakot/dev-lab`)** menjadi *Single Source of Truth* untuk kode dan dokumen.
 2. **Alur Branch:** Kerja harian dan preview AI Studio berjalan di `main`; rilis ke produksi `lab.massbim.my.id` melalui PR dari `main` ke `production` setelah CI hijau.

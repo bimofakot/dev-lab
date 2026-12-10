@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   Circle,
+  Clock,
   ExternalLink,
   HelpCircle,
   Maximize2,
@@ -15,7 +16,15 @@ import {
 } from 'lucide-react';
 import { TRACK_REST_API_ITEMS, getItemBySlug } from '../data/curriculum';
 import { useLab } from '../context/LabContext';
-import type { AssertionResult, LabRequest, LabResponse } from '../types/lab';
+import { gradeMission, nextKeyStep } from '../engine/grader';
+import {
+  MAX_TRAIL_LENGTH,
+  clearMissionTrail,
+  loadMissionTrail,
+  saveMissionTrail,
+} from '../engine/trail';
+import { createInitialVirtualState } from '../engine/virtualRouter';
+import type { AssertionResult, LabRequest, TrailEntry, VirtualState } from '../types/lab';
 import { decodeSharePayload } from '../utils/security';
 import { GlossaryChip } from '../components/ui/Primitives';
 import { FoundationLab } from '../components/lab/FoundationLab';
@@ -25,14 +34,30 @@ import { ReadingDrawer } from '../components/lab/ReadingDrawer';
 export function MissionPage() {
   const { missionSlug } = useParams<{ missionSlug: string }>();
   const [searchParams] = useSearchParams();
-  const { isItemCompleted, markItemCompleted, resetVirtualState, showToast, virtualState } = useLab();
+  const { isItemCompleted, markItemCompleted, showToast } = useLab();
 
   const item = getItemBySlug(missionSlug ?? '') ?? TRACK_REST_API_ITEMS[0];
   const currentIdx = TRACK_REST_API_ITEMS.findIndex((x) => x.itemCode === item.itemCode);
   const nextItem = TRACK_REST_API_ITEMS[currentIdx + 1];
 
-  const [request, setRequest] = useState<LabRequest>(item.initialRequest);
-  const [assertionResults, setAssertionResults] = useState<AssertionResult[]>([]);
+  const [request, setRequest] = useState<LabRequest>(() => {
+    const sharedEncoded = searchParams.get('payload');
+    const sharedReq = sharedEncoded ? decodeSharePayload(sharedEncoded) : null;
+    return sharedReq ?? item.initialRequest;
+  });
+  const [virtualState, setVirtualState] = useState<VirtualState>(() => {
+    const saved = item.type === 'mission' ? loadMissionTrail(item.itemCode) : null;
+    return saved ? saved.virtualState : createInitialVirtualState();
+  });
+  const [trail, setTrail] = useState<TrailEntry[]>(() => {
+    const saved = item.type === 'mission' ? loadMissionTrail(item.itemCode) : null;
+    return saved ? saved.trail : [];
+  });
+  const [assertionResults, setAssertionResults] = useState<AssertionResult[]>(() => {
+    const saved = item.type === 'mission' ? loadMissionTrail(item.itemCode) : null;
+    return saved ? saved.results : [];
+  });
+  const [workbenchResetCount, setWorkbenchResetCount] = useState(0);
   const [revealedHints, setRevealedHints] = useState(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [focusMode, setFocusMode] = useState(false);
@@ -40,30 +65,41 @@ export function MissionPage() {
   const [mobileTab, setMobileTab] = useState<'instruction' | 'editor' | 'result'>('instruction');
   const [hasNewResponseDot, setHasNewResponseDot] = useState(false);
 
-  // Reset workbench state when switching missions or loading shared ?payload=
+  // Sync document title and apply shared ?payload= if present
   useEffect(() => {
     document.title = `${item.title} – Massbim Dev Lab`;
     const sharedEncoded = searchParams.get('payload');
-    const sharedReq = sharedEncoded ? decodeSharePayload(sharedEncoded) : null;
-    setRequest(sharedReq ?? item.initialRequest);
-    setAssertionResults([]);
-    setRevealedHints(0);
-    setFailedAttempts(0);
-    setHasNewResponseDot(false);
-    setMobileTab('instruction');
-  }, [item, searchParams]);
+    if (sharedEncoded) {
+      const sharedReq = decodeSharePayload(sharedEncoded);
+      if (sharedReq) {
+        setRequest(sharedReq);
+      }
+    }
+  }, [item.title, searchParams]);
 
   const completed = isItemCompleted(item.itemCode);
 
-  const handleExecuted = (req: LabRequest, res: LabResponse) => {
-    if (item.assertions.length === 0) return;
-    const results: AssertionResult[] = item.assertions.map((a) => ({
-      id: a.id,
-      label: a.label,
-      ...a.evaluate(req, res, virtualState),
-    }));
+  const keyStepInfo = useMemo(
+    () => (item.helpTier === 'quick-fill' ? nextKeyStep(item, trail) : null),
+    [item, trail]
+  );
+
+  const handleExecuted = (entry: TrailEntry) => {
+    if (item.type !== 'mission') return;
+    const nextTrail = [...trail, entry].slice(-MAX_TRAIL_LENGTH);
+    const results = gradeMission(item, nextTrail, assertionResults);
+
+    setTrail(nextTrail);
     setAssertionResults(results);
-    const allPass = results.every((r) => r.pass);
+    setVirtualState(entry.stateAfter);
+
+    saveMissionTrail(item.itemCode, {
+      trail: nextTrail,
+      results,
+      virtualState: entry.stateAfter,
+    });
+
+    const allPass = results.length > 0 && results.every((r) => r.pass);
     if (allPass) {
       markItemCompleted(item.itemCode, item.xp);
       showToast(`Misi selesai! +${item.xp} XP tercatat.`, 'success');
@@ -73,9 +109,15 @@ export function MissionPage() {
   };
 
   const handleResetMission = () => {
+    clearMissionTrail(item.itemCode);
     setRequest(item.initialRequest);
+    setTrail([]);
     setAssertionResults([]);
-    resetVirtualState();
+    setVirtualState(createInitialVirtualState());
+    setFailedAttempts(0);
+    setHasNewResponseDot(false);
+    setWorkbenchResetCount((c) => c + 1);
+    showToast('Misi direset ke kondisi awal.', 'info');
   };
 
   const githubRepo = (import.meta.env.VITE_GITHUB_REPO as string | undefined) || 'bimofakot/dev-lab';
@@ -272,25 +314,49 @@ export function MissionPage() {
                     Kriteria Kelulusan Misi
                   </h2>
                   <ul className="mt-2.5 space-y-2">
-                    {item.assertions.map((a) => {
-                      const evaluated = assertionResults.find((r) => r.id === a.id);
+                    {(item.checks ?? []).map((check) => {
+                      const evaluated = assertionResults.find((r) => r.id === check.id);
                       const pass = evaluated?.pass ?? false;
+                      const waitingFor = !pass
+                        ? evaluated?.waitingFor ??
+                          (check.after
+                            ? (item.checks ?? []).find((c) => c.id === check.after)?.label ?? check.after
+                            : undefined)
+                        : undefined;
                       return (
-                        <li key={a.id} className="flex items-start gap-2 text-xs">
+                        <li key={check.id} className="flex items-start gap-2 text-xs">
                           {pass ? (
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                            <CheckCircle2
+                              aria-hidden="true"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                            />
+                          ) : waitingFor ? (
+                            <Clock
+                              aria-hidden="true"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
+                            />
                           ) : (
-                            <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600" />
+                            <Circle
+                              aria-hidden="true"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 dark:text-slate-600"
+                            />
                           )}
-                          <span
-                            className={
-                              pass
-                                ? 'font-medium text-emerald-800 dark:text-emerald-300'
-                                : 'text-slate-600 dark:text-slate-300'
-                            }
-                          >
-                            {a.label}
-                          </span>
+                          <div className="min-w-0 flex-1">
+                            <span
+                              className={
+                                pass
+                                  ? 'font-medium text-emerald-800 dark:text-emerald-300'
+                                  : 'text-slate-600 dark:text-slate-300'
+                              }
+                            >
+                              {check.label}
+                            </span>
+                            {waitingFor && (
+                              <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
+                                Kerjakan dulu: {waitingFor}
+                              </p>
+                            )}
+                          </div>
                         </li>
                       );
                     })}
@@ -299,7 +365,7 @@ export function MissionPage() {
 
                 {/* Tiered Help Guardrail */}
                 <div className="mt-5 border-t border-slate-200 pt-4 dark:border-[#263042]">
-                  {item.helpTier === 'quick-fill' && item.quickFillRequest && (
+                  {item.helpTier === 'quick-fill' && keyStepInfo && (
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs text-slate-500 dark:text-slate-400">
                         Bantuan Bab {item.chapterNumber} (Pemula):
@@ -307,13 +373,22 @@ export function MissionPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          setRequest(item.quickFillRequest!);
-                          showToast('Contoh konfigurasi diisi ke Request Builder.', 'info');
+                          setRequest(keyStepInfo.step);
+                          showToast(
+                            keyStepInfo.totalSteps > 1
+                              ? `Contoh langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps} diisi ke Request Builder.`
+                              : 'Contoh konfigurasi diisi ke Request Builder.',
+                            'info'
+                          );
                         }}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-[#13529E] hover:bg-blue-50 dark:border-[#263042] dark:text-[#22D3EE] dark:hover:bg-[#1B2230]"
                       >
                         <Sparkles className="h-3.5 w-3.5" />
-                        <span>Isi Contoh (Quick-Fill)</span>
+                        <span>
+                          {keyStepInfo.totalSteps > 1
+                            ? `Isi Contoh (langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps})`
+                            : 'Isi Contoh (Quick-Fill)'}
+                        </span>
                       </button>
                     </div>
                   )}
@@ -421,10 +496,13 @@ export function MissionPage() {
             }`}
           >
             <RequestWorkbench
+              key={workbenchResetCount}
               request={request}
               onChangeRequest={setRequest}
               onExecuted={handleExecuted}
               assertionResults={assertionResults}
+              virtualState={virtualState}
+              onVirtualStateChange={setVirtualState}
               onNewResponseDot={() => {
                 if (mobileTab !== 'result') setHasNewResponseDot(true);
               }}

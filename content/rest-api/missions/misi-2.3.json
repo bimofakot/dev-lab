@@ -1,0 +1,101 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-2.3",
+  "slug": "query-filter-dan-multi-sort",
+  "chapterNumber": 2,
+  "chapterTitle": "Mengambil Data (GET) & Navigasi Koleksi",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Query Filter & Sorting Bertingkat",
+  "subtitle": "Menyaring produk kopi di Bandung dan mengurutkan dari harga termahal.",
+  "durationMinutes": 5,
+  "xp": 60,
+  "domainTag": "Marketplace Produk Lokal",
+  "scenario": "Pelanggan ingin mencari kategori \"kopi\" yang dikirim dari \"bandung\" lalu diurutkan dari harga tertinggi ke terendah memakai konvensi tanda minus (-price).",
+  "learningObjectives": [
+    "Menggabungkan beberapa Query Parameter dengan tanda &.",
+    "Menggunakan konvensi sort=-price untuk urutan menurun (descending)."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products?category=kopi",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "filter-category-city",
+      "label": "Filter category=kopi dan city=bandung aktif",
+      "expected": "?category=kopi&city=bandung&sort=-price",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "request.query", "name": "category", "op": "equals", "value": "kopi" },
+        { "target": "request.query", "name": "city", "op": "equals", "value": "bandung" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    },
+    {
+      "id": "sort-desc",
+      "label": "Urutan harga menurun (sort=-price, item pertama 115000)",
+      "expected": "115000 -> 78000",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "request.query", "name": "category", "op": "equals", "value": "kopi" },
+        { "target": "request.query", "name": "city", "op": "equals", "value": "bandung" },
+        { "target": "request.query", "name": "sort", "op": "equals", "value": "-price" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.0.price", "op": "equals", "value": 115000 },
+        { "target": "response.body", "path": "data.1.price", "op": "equals", "value": 78000 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products?category=kopi&city=bandung&sort=-price",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Parameter wajib kurang: tanpa city=bandung",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?category=kopi&sort=-price",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Urutan menaik (sort=price) alih-alih -price",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?category=kopi&city=bandung&sort=price",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan filter di dalam query parameter x",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=category=kopi&city=bandung",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Konvensi sort=-field sangat populer di API modern karena ringkas dan mudah dibaca.",
+  "relatedBlogSlug": "panduan-bab-2-get-dan-pagination",
+  "glossaryTerms": ["query-param"]
+}

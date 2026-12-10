@@ -90,18 +90,78 @@ export interface VirtualState {
   };
 }
 
+export type GraderTarget =
+  | 'request.method'
+  | 'request.host'
+  | 'request.path'
+  | 'request.query'
+  | 'request.header'
+  | 'request.rawHeader'
+  | 'request.body'
+  | 'response.status'
+  | 'response.header'
+  | 'response.body'
+  | 'response.flag'
+  | 'state';
+
+export type GraderOperator =
+  | 'equals'
+  | 'notEquals'
+  | 'contains'
+  | 'notContains'
+  | 'oneOf'
+  | 'exists'
+  | 'absent'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'lengthEquals';
+
+export interface ValueFromRef {
+  check: string;
+  target: GraderTarget;
+  path?: string;
+  name?: string;
+  prefix?: string;
+}
+
+export interface CheckCondition {
+  target: GraderTarget;
+  name?: string;
+  path?: string;
+  op: GraderOperator;
+  value?: unknown;
+  valueFrom?: ValueFromRef;
+}
+
+export interface MissionCheck {
+  id: string;
+  label: string;
+  expected: string;
+  after?: string;
+  all: CheckCondition[];
+}
+
+export interface MissionShortcut {
+  name: string;
+  steps: LabRequest[];
+}
+
+export interface TrailEntry {
+  rawRequest: LabRequest;
+  request: LabRequest;
+  response: LabResponse;
+  stateAfter: VirtualState;
+}
+
 export interface AssertionResult {
   id: string;
   label: string;
   pass: boolean;
   actual?: string;
   expected?: string;
-}
-
-export interface MissionAssertion {
-  id: string;
-  label: string;
-  evaluate: (req: LabRequest, res: LabResponse, state: VirtualState) => Omit<AssertionResult, 'id' | 'label'>;
+  waitingFor?: string;
 }
 
 export interface OpenApiMiniSpec {
@@ -132,10 +192,11 @@ export interface CurriculumItem {
   scenario: string;
   learningObjectives: string[];
   initialRequest: LabRequest;
-  quickFillRequest?: LabRequest;
   hints?: [string, string, string];
   openApiSpec?: OpenApiMiniSpec;
-  assertions: MissionAssertion[];
+  checks?: MissionCheck[];
+  key?: LabRequest[];
+  shortcuts?: MissionShortcut[];
   productionTakeaway: string;
   relatedBlogSlug: string;
   glossaryTerms: string[];

@@ -1,0 +1,119 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.5",
+  "slug": "long-running-operation-202",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 5,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Operasi Asinkron (202 Accepted + Polling)",
+  "subtitle": "Menangani proses ekspor laporan berat ala Google API Design Guide.",
+  "durationMinutes": 5,
+  "xp": 75,
+  "domainTag": "Laporan Pajak UMKM",
+  "scenario": "Mengekspor 200.000 baris transaksi ke CSV butuh waktu lama. Server tidak membiarkan koneksi HTTP timeout; ia membalas 202 Accepted beserta job_id dan status_url. Langkah 1: panggil POST /v1/orders/export, lalu Langkah 2: lakukan GET ke status_url (atau /v1/exports/{{job_id}}) dari respons 202 hingga status ready.",
+  "learningObjectives": [
+    "Memahami peran 202 Accepted untuk tugas latar belakang.",
+    "Melakukan GET ke status_url hingga status berubah menjadi \"ready\"."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/orders/export",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"period\": \"2026-12\"}"
+  },
+  "checks": [
+    {
+      "id": "create-export",
+      "label": "Mulai ekspor lewat POST /v1/orders/export (202 Accepted)",
+      "expected": "POST /v1/orders/export -> 202",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/orders/export" },
+        { "target": "response.status", "op": "equals", "value": 202 },
+        { "target": "response.body", "path": "job_id", "op": "exists" }
+      ]
+    },
+    {
+      "id": "poll-ready",
+      "label": "Polling GET ke status_url (/v1/exports/{{job_id}}) hingga status \"ready\"",
+      "expected": "GET /v1/exports/<job_id> -> 200 dengan status=\"ready\"",
+      "after": "create-export",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        {
+          "target": "request.path",
+          "op": "equals",
+          "valueFrom": {
+            "check": "create-export",
+            "target": "response.body",
+            "path": "job_id",
+            "prefix": "/v1/exports/"
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.status", "op": "equals", "value": "ready" },
+        { "target": "response.body", "path": "data.downloadUrl", "op": "exists" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/orders/export",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\"period\": \"2026-12\"}"
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/exports/{{job_id}}",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung poll GET /v1/exports/job_rekap_dec tanpa POST ekspor",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/exports/job_rekap_dec",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "POST ekspor lalu langsung poll job lama job_rekap_dec",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/orders/export",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\"period\": \"2026-12\"}"
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/exports/job_rekap_dec",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/exports/job_rekap_dec di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/exports/job_rekap_dec",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Untuk proses >3 detik (ekspor PDF/CSV massal, AI processing), gunakan pola 202 Accepted + Polling atau Webhook.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["async-202", "status-code"]
+}

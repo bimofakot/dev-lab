@@ -1,0 +1,82 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.4",
+  "slug": "delete-dan-verifikasi-get",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 4,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "DELETE Resource (204 No Content)",
+  "subtitle": "Menghapus resi uji coba dan memahami status 204 tanpa body.",
+  "durationMinutes": 4,
+  "xp": 60,
+  "domainTag": "Logistik Nusantara",
+  "scenario": "Pelanggan membatalkan pengiriman dengan resi JNE-BDG-88412 sebelum kurir menjemput. Hapus resi tersebut dengan method DELETE dan perhatikan respons 204 No Content.",
+  "learningObjectives": [
+    "Menghapus resource spesifik memakai DELETE /v1/shipments/JNE-BDG-88412.",
+    "Memahami mengapa respons 204 memiliki Body kosong."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/shipments/JNE-BDG-88412",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "method-delete",
+      "label": "Kirim method DELETE ke /v1/shipments/JNE-BDG-88412",
+      "expected": "DELETE /v1/shipments/JNE-BDG-88412",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "DELETE" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipments/JNE-BDG-88412" }
+      ]
+    },
+    {
+      "id": "status-204",
+      "label": "Server membalas 204 No Content",
+      "expected": "204",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "DELETE" },
+        { "target": "request.path", "op": "equals", "value": "/v1/shipments/JNE-BDG-88412" },
+        { "target": "response.status", "op": "equals", "value": 204 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "DELETE",
+      "url": "{{base_url}}/v1/shipments/JNE-BDG-88412",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hapus resi lain SICEPAT-SBY-44109",
+      "steps": [
+        {
+          "method": "DELETE",
+          "url": "{{base_url}}/v1/shipments/SICEPAT-SBY-44109",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan JNE-BDG-88412 di query string /v1/shipments",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/shipments?awb=JNE-BDG-88412",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Jangan memanggil response.json() secara membabi buta pada status 204 di kode frontend karena body-nya kosong.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["status-code", "path-param"]
+}

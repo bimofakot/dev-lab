@@ -1,0 +1,104 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-5.1",
+  "slug": "openapi-contract-dan-415",
+  "chapterNumber": 5,
+  "chapterTitle": "Kontrak OpenAPI, Versioning & CORS",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Membaca Kontrak OpenAPI & Content Negotiation",
+  "subtitle": "Mematuhi kontrak /v2/products agar tidak terkena error 415 atau 406.",
+  "durationMinutes": 5,
+  "xp": 80,
+  "domainTag": "Integrasi Mitra B2B",
+  "scenario": "Request yang ada mengirim Content-Type: text/plain ke POST /v2/products sehingga ditolak 415 Unsupported Media Type. Sesuaikan header Content-Type & Accept serta payload sesuai aturan OpenAPI v2.",
+  "learningObjectives": [
+    "Memahami cara membaca kontrak tipe data dan header wajib pada spesifikasi API.",
+    "Mengatasi error 415 Unsupported Media Type dan 406 Not Acceptable."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v2/products",
+    "headers": { "Content-Type": "text/plain", "Accept": "application/json" },
+    "body": "{\n  \"name\": \"Kopi Tubruk Sachet\",\n  \"price_idr\": 15000\n}"
+  },
+  "hints": [
+    "Konsep: Content-Type menyatakan format yang Anda kirim; Accept menyatakan format respons yang Anda harapkan.",
+    "Bagian yang dicek: Periksa tab Headers pada request POST /v2/products.",
+    "Pola serupa: Ubah Content-Type dari text/plain menjadi application/json."
+  ],
+  "openApiSpec": {
+    "method": "POST",
+    "path": "/v2/products",
+    "summary": "Tambah produk baru di API v2",
+    "requiredHeaders": ["Content-Type: application/json", "Accept: application/json"],
+    "requestBodyFields": [
+      { "name": "name", "type": "string", "required": true, "example": "\"Kopi Tubruk\"", "description": "Nama produk" },
+      { "name": "price_idr", "type": "integer", "required": true, "example": "15000", "description": "Harga dalam Rupiah" }
+    ],
+    "responses": [
+      { "status": 201, "description": "Produk v2 terbuat" },
+      { "status": 415, "description": "Content-Type bukan application/json" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "status-201",
+      "label": "Kontrak /v2/products terpenuhi (201 Created)",
+      "expected": "POST /v2/products -> 201",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v2/products" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.body", "path": "api_version", "op": "equals", "value": "v2" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v2/products",
+      "headers": { "Content-Type": "application/json", "Accept": "application/json" },
+      "body": "{\n  \"name\": \"Kopi Tubruk Sachet\",\n  \"price_idr\": 15000\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Header Accept: text/plain memicu 406 Not Acceptable",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/products",
+          "headers": { "Content-Type": "application/json", "Accept": "text/plain" },
+          "body": "{\n  \"name\": \"Kopi Tubruk Sachet\",\n  \"price_idr\": 15000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v2/products di query string /v1/products",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v2/products",
+          "headers": { "Accept": "application/json" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Method salah PUT ke /v2/products",
+      "steps": [
+        {
+          "method": "PUT",
+          "url": "{{base_url}}/v2/products",
+          "headers": { "Content-Type": "application/json", "Accept": "application/json" },
+          "body": "{\n  \"name\": \"Kopi Tubruk Sachet\",\n  \"price_idr\": 15000\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Selalu cek tab kontrak/OpenAPI terlebih dahulu sebelum menebak-nebak nama field API.",
+  "relatedBlogSlug": "panduan-bab-5-kontrak-dan-cors",
+  "glossaryTerms": ["openapi", "header", "status-code"]
+}

@@ -1,0 +1,100 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-2.4",
+  "slug": "offset-pagination",
+  "chapterNumber": 2,
+  "chapterTitle": "Mengambil Data (GET) & Navigasi Koleksi",
+  "orderInChapter": 4,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Offset Pagination (Page & Limit)",
+  "subtitle": "Membagi daftar panjang menjadi halaman bernomor dengan metadata total.",
+  "durationMinutes": 4,
+  "xp": 55,
+  "domainTag": "Dasbor Admin Gudang",
+  "scenario": "Tabel inventaris di dasbor admin menampilkan 3 produk per halaman. Ambil halaman ke-2 dari /v1/products dengan limit 3.",
+  "learningObjectives": [
+    "Menggunakan query ?page=2&limit=3.",
+    "Membaca objek meta berisi total_items, total_pages, dan has_next_page."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products?page=1&limit=3",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "page-2",
+      "label": "Meminta halaman ke-2 dengan batas 3 item (?page=2&limit=3)",
+      "expected": "page=2, limit=3",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "meta.page", "op": "equals", "value": 2 },
+        { "target": "response.body", "path": "meta.limit", "op": "equals", "value": 3 }
+      ]
+    },
+    {
+      "id": "three-items",
+      "label": "Respons berisi tepat 3 item produk halaman kedua",
+      "expected": "3 item dimulai prod_04",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "meta.page", "op": "equals", "value": 2 },
+        { "target": "response.body", "path": "meta.limit", "op": "equals", "value": 3 },
+        { "target": "response.body", "path": "data", "op": "lengthEquals", "value": 3 },
+        { "target": "response.body", "path": "data.0.id", "op": "equals", "value": "prod_04" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products?page=2&limit=3",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nilai mendekati tetapi salah: ?page=2&limit=5",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?page=2&limit=5",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Tetap di halaman pertama ?page=1&limit=3",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?page=1&limit=3",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Endpoint salah /v1/orders?page=2&limit=3",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders?page=2&limit=3",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Offset pagination cocok untuk tabel admin bernomor halaman, tetapi rawan data bergeser bila daftar sering disisipi baris baru.",
+  "relatedBlogSlug": "panduan-bab-2-get-dan-pagination",
+  "glossaryTerms": ["query-param"]
+}

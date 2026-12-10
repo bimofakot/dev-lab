@@ -745,6 +745,7 @@ export function executeVirtualRequest(
         'Status 202 Accepted: server menerima tugas berat secara asinkron. Lakukan GET ke status_url untuk memantau progres.'
       ),
       nextState: { ...state, exportJobs: nextJobs },
+      newVariables: { job_id: jobId },
     };
   }
 

@@ -1,0 +1,95 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.3",
+  "slug": "patch-vs-put-update",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "PATCH (Sebagian) vs PUT (Ganti Utuh)",
+  "subtitle": "Memperbarui stok dan harga satu produk secara aman tanpa menimpa field lain.",
+  "durationMinutes": 5,
+  "xp": 65,
+  "domainTag": "Inventaris UMKM",
+  "scenario": "Jika Anda mengirim PUT hanya berisi {\"price\": 75000}, server akan menolak (422) karena PUT menuntut seluruh field resource. Gunakan PATCH ke /v1/products/prod_01 untuk mengubah price saja menjadi 75000.",
+  "learningObjectives": [
+    "Memahami perbedaan kontrak PATCH (partial update) dan PUT (full replacement).",
+    "Berhasil memperbarui harga prod_01 tanpa menghilangkan name dan category."
+  ],
+  "initialRequest": {
+    "method": "PUT",
+    "url": "{{base_url}}/v1/products/prod_01",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\n  \"price\": 75000\n}"
+  },
+  "checks": [
+    {
+      "id": "method-patch",
+      "label": "Gunakan method PATCH pada /v1/products/prod_01",
+      "expected": "PATCH /v1/products/prod_01",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "PATCH" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" }
+      ]
+    },
+    {
+      "id": "price-updated",
+      "label": "Status 200 OK dengan harga terbaru 75000 dan nama tetap utuh",
+      "expected": "price=75000 & name utuh",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "PATCH" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.price", "op": "equals", "value": 75000 },
+        { "target": "response.body", "path": "data.name", "op": "exists" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "PATCH",
+      "url": "{{base_url}}/v1/products/prod_01",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\n  \"price\": 75000\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "PATCH dengan harga berbeda 80000",
+      "steps": [
+        {
+          "method": "PATCH",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"price\": 80000\n}"
+        }
+      ]
+    },
+    {
+      "name": "PUT lengkap tapi tidak memakai PATCH",
+      "steps": [
+        {
+          "method": "PUT",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"name\": \"Kopi Arabika Gayo 250g\",\n  \"category\": \"kopi\",\n  \"city\": \"bandung\",\n  \"price\": 75000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/products/prod_01 di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/products/prod_01",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Dalam praktik REST API sehari-hari, PATCH lebih aman untuk perubahan parsial agar field lain tidak terhapus tidak sengaja.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["payload", "status-code"]
+}

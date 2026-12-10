@@ -1,0 +1,128 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-7.1",
+  "slug": "http-caching-etag-304",
+  "chapterNumber": 7,
+  "chapterTitle": "Keandalan Produksi (Stripe-Grade)",
+  "orderInChapter": 1,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "HTTP Caching: ETag & If-None-Match (304)",
+  "subtitle": "Menghemat bandwidth dan beban server dengan validasi cache bersyarat.",
+  "durationMinutes": 5,
+  "xp": 90,
+  "domainTag": "Optimasi Kinerja API",
+  "scenario": "Panggil GET /v1/products/prod_01 untuk melihat nilai header ETag (\"prod-v1-a82c\"), lalu kirim ulang dengan header If-None-Match bernilai ETag tersebut hingga server membalas 304 Not Modified.",
+  "learningObjectives": [
+    "Membaca header ETag dan Cache-Control dari respons server.",
+    "Mengirim conditional request dengan header If-None-Match untuk mendapat 304."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products/prod_01",
+    "headers": {},
+    "body": ""
+  },
+  "openApiSpec": {
+    "method": "GET",
+    "path": "/v1/products/prod_01",
+    "summary": "Ambil detail produk dengan dukungan ETag caching",
+    "requiredHeaders": ["If-None-Match: \"prod-v1-a82c\" (opsional untuk revalidasi)"],
+    "responses": [
+      { "status": 200, "description": "Data lengkap + header ETag" },
+      { "status": 304, "description": "Data belum berubah; body kosong hemat kuota" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "get-etag",
+      "label": "Ambil header ETag terlebih dahulu lewat GET /v1/products/prod_01 (200 OK)",
+      "expected": "GET /v1/products/prod_01 -> 200 + ETag",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.header", "name": "ETag", "op": "exists" }
+      ]
+    },
+    {
+      "id": "status-304",
+      "label": "Server membalas 304 Not Modified saat If-None-Match cocok dengan ETag",
+      "expected": "304 Not Modified",
+      "after": "get-etag",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" },
+        {
+          "target": "request.header",
+          "name": "If-None-Match",
+          "op": "equals",
+          "valueFrom": {
+            "check": "get-etag",
+            "target": "response.header",
+            "name": "ETag"
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 304 }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products/prod_01",
+      "headers": {},
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products/prod_01",
+      "headers": { "If-None-Match": "\"prod-v1-a82c\"" },
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung kirim If-None-Match tanpa GET ETag terlebih dahulu",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": { "If-None-Match": "\"prod-v1-a82c\"" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "GET ETag lalu kirim If-None-Match yang salah (200, bukan 304)",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": {},
+          "body": ""
+        },
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": { "If-None-Match": "\"etag-lama\"" },
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/products/prod_01 di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/products/prod_01",
+          "headers": { "If-None-Match": "\"prod-v1-a82c\"" },
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "ETag + 304 memangkas transfer JSON berulang hingga 95% pada data katalog yang jarang berubah.",
+  "relatedBlogSlug": "panduan-bab-7-keandalan-produksi",
+  "glossaryTerms": ["etag", "header", "status-code"]
+}

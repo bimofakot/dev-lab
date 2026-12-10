@@ -1,0 +1,117 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-8.2",
+  "slug": "capstone-verifikasi-webhook-akhir",
+  "chapterNumber": 8,
+  "chapterTitle": "Capstone: Incident Debugging",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "Capstone 2: Verifikasi Listener Webhook QRIS",
+  "subtitle": "Memastikan callback pembayaran lolos validasi HMAC signature dan anti-replay timestamp.",
+  "durationMinutes": 6,
+  "xp": 120,
+  "domainTag": "Integrasi Payment Gateway",
+  "scenario": "Setelah checkout sukses, payment gateway mengirim event qris.settlement ke POST /v2/capstone/webhooks/verify. Perbaiki header keamanan X-Signature-256 (format sha256=...) dan X-Webhook-Timestamp (unix epoch detik) hingga listener memverifikasi event secara idempoten (200 OK).",
+  "learningObjectives": [
+    "Menyertakan header signature HMAC-SHA256 dan timestamp pada simulasi pengiriman webhook.",
+    "Menuntaskan keseluruhan jalur Track 1 REST API & HTTP Lab."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v2/capstone/webhooks/verify",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\n  \"id\": \"evt_qris_capstone_01\",\n  \"type\": \"qris.settlement\",\n  \"amount_idr\": 156000\n}"
+  },
+  "openApiSpec": {
+    "method": "POST",
+    "path": "/v2/capstone/webhooks/verify",
+    "summary": "Verifikasi webhook gateway pembayaran",
+    "requiredHeaders": [
+      "Content-Type: application/json",
+      "X-Signature-256: sha256=8f92a31c7b90e4421a8c5d99e1b2c3d4",
+      "X-Webhook-Timestamp: 1765180800"
+    ],
+    "responses": [
+      { "status": 200, "description": "Webhook terverifikasi & anti-replay aman" },
+      { "status": 401, "description": "Signature atau timestamp tidak valid" }
+    ]
+  },
+  "checks": [
+    {
+      "id": "webhook-verified",
+      "label": "Webhook berhasil diverifikasi dengan status 200 dan verified: true",
+      "expected": "200 & verified=true",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v2/capstone/webhooks/verify" },
+        { "target": "request.header", "name": "X-Signature-256", "op": "contains", "value": "sha256=" },
+        { "target": "request.header", "name": "X-Webhook-Timestamp", "op": "exists" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "verified", "op": "equals", "value": true },
+        { "target": "state", "path": "capstoneFixed.webhookVerified", "op": "equals", "value": true }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v2/capstone/webhooks/verify",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Signature-256": "sha256=8f92a31c7b90e4421a8c5d99e1b2c3d4",
+        "X-Webhook-Timestamp": "1765180800"
+      },
+      "body": "{\n  \"id\": \"evt_qris_capstone_01\",\n  \"type\": \"qris.settlement\",\n  \"amount_idr\": 156000\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Tanpa header X-Webhook-Timestamp (401)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/capstone/webhooks/verify",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=8f92a31c7b90e4421a8c5d99e1b2c3d4"
+          },
+          "body": "{\n  \"id\": \"evt_qris_capstone_01\",\n  \"type\": \"qris.settlement\",\n  \"amount_idr\": 156000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Signature terlalu pendek / format salah (401)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v2/capstone/webhooks/verify",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=1234",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_capstone_01\",\n  \"type\": \"qris.settlement\",\n  \"amount_idr\": 156000\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v2/capstone/webhooks/verify di query string",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/orders?x=/v2/capstone/webhooks/verify",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=8f92a31c7b90e4421a8c5d99e1b2c3d4",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_capstone_01\",\n  \"type\": \"qris.settlement\",\n  \"amount_idr\": 156000\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Selamat! Anda telah menuntaskan seluruh fondasi hingga pola keandalan produksi Track 1 REST API & HTTP Lab.",
+  "relatedBlogSlug": "panduan-bab-8-capstone-debugging",
+  "glossaryTerms": ["webhooks", "idempotency-key", "header"]
+}

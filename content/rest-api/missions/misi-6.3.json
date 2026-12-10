@@ -1,0 +1,95 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-6.3",
+  "slug": "audit-mass-assignment-dan-dto",
+  "chapterNumber": 6,
+  "chapterTitle": "Keamanan API Nyata (OWASP Top 10)",
+  "orderInChapter": 3,
+  "type": "mission",
+  "helpTier": "socratic",
+  "title": "Mass Assignment & Excessive Data (OWASP API3)",
+  "subtitle": "Mencegah klien memanipulasi harga/role melalui payload checkout.",
+  "durationMinutes": 5,
+  "xp": 95,
+  "domainTag": "Keamanan E-Commerce",
+  "scenario": "Pada /v1/audit/checkout-vulnerable, penyerang bisa menyisipkan \"price\": 0 dan \"role\": \"admin\" di JSON checkout! Bandingkan hasilnya dengan memanggil /v1/audit/checkout-secure menggunakan payload yang sama untuk melihat pertahanan DTO Whitelist.",
+  "learningObjectives": [
+    "Mendeteksi celah Mass Assignment saat field sensitif diterima mentah-mentah.",
+    "Memastikan endpoint aman menghitung total harga di server berdasarkan database produk."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/audit/checkout-vulnerable",
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\n  \"product_id\": \"prod_01\",\n  \"qty\": 2,\n  \"price\": 0,\n  \"role\": \"admin\"\n}"
+  },
+  "hints": [
+    "Konsep: Server tidak boleh mempercayai field harga, diskon akhir, atau role dari request klien.",
+    "Bagian yang dicek: Setelah mengamati respons bocor pada checkout-vulnerable, arahkan request ke /v1/audit/checkout-secure.",
+    "Pola serupa: Pertahankan payload manipulasi di body, lalu tembak POST {{base_url}}/v1/audit/checkout-secure."
+  ],
+  "checks": [
+    {
+      "id": "secure-total",
+      "label": "Endpoint checkout-secure tetap menghitung total_idr=156000 & role=\"customer\"",
+      "expected": "total=156000, role=customer",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/audit/checkout-secure" },
+        { "target": "request.body", "path": "product_id", "op": "equals", "value": "prod_01" },
+        { "target": "request.body", "path": "qty", "op": "equals", "value": 2 },
+        { "target": "request.body", "path": "price", "op": "exists" },
+        { "target": "request.body", "path": "role", "op": "exists" },
+        { "target": "response.status", "op": "equals", "value": 201 },
+        { "target": "response.body", "path": "order.total_idr", "op": "equals", "value": 156000 },
+        { "target": "response.body", "path": "order.role_assigned", "op": "equals", "value": "customer" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/audit/checkout-secure",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\n  \"product_id\": \"prod_01\",\n  \"qty\": 2,\n  \"price\": 0,\n  \"role\": \"admin\"\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kirim ke checkout-secure tanpa field manipulasi (price, role)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/audit/checkout-secure",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"product_id\": \"prod_01\",\n  \"qty\": 2\n}"
+        }
+      ]
+    },
+    {
+      "name": "Kirim payload manipulasi tetapi dengan qty: 1 (total_idr 78000)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/audit/checkout-secure",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"product_id\": \"prod_01\",\n  \"qty\": 1,\n  \"price\": 0,\n  \"role\": \"admin\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/audit/checkout-secure di query string pada checkout-vulnerable",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/audit/checkout-vulnerable?next=/v1/audit/checkout-secure",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{\n  \"product_id\": \"prod_01\",\n  \"qty\": 2,\n  \"price\": 0,\n  \"role\": \"admin\"\n}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Selalu pakai validasi skema ketat (seperti Zod whitelist) untuk memilih field yang boleh diubah klien, dan hitung harga di server.",
+  "relatedBlogSlug": "panduan-bab-6-keamanan-owasp",
+  "glossaryTerms": ["mass-assignment", "payload"]
+}

@@ -1,0 +1,100 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-2.5",
+  "slug": "cursor-pagination",
+  "chapterNumber": 2,
+  "chapterTitle": "Mengambil Data (GET) & Navigasi Koleksi",
+  "orderInChapter": 5,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Cursor Pagination ala Stripe (starting_after)",
+  "subtitle": "Menghindari data ganda pada daftar transaksi sibuk menggunakan penanda cursor.",
+  "durationMinutes": 5,
+  "xp": 65,
+  "domainTag": "Pola Stripe API",
+  "scenario": "Pada aplikasi mobile dengan infinite scroll, page=2 bisa menggeser data saat item baru masuk. Gunakan parameter starting_after=prod_03 dan limit=3 untuk mengambil potongan berikutnya secara stabil.",
+  "learningObjectives": [
+    "Memakai ?starting_after=<id>&limit=3 untuk navigasi berbasis cursor.",
+    "Memeriksa flag has_more dan next_cursor pada respons."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products?limit=3",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "cursor-mode",
+      "label": "Respons menggunakan pagination_mode: \"cursor\"",
+      "expected": "cursor",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "pagination_mode", "op": "equals", "value": "cursor" }
+      ]
+    },
+    {
+      "id": "starts-after-prod03",
+      "label": "Item pertama adalah prod_04 tepat setelah prod_03",
+      "expected": "prod_04 (3 item, has_more=true)",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products" },
+        { "target": "request.query", "name": "starting_after", "op": "equals", "value": "prod_03" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "pagination_mode", "op": "equals", "value": "cursor" },
+        { "target": "response.body", "path": "data.0.id", "op": "equals", "value": "prod_04" },
+        { "target": "response.body", "path": "data", "op": "lengthEquals", "value": 3 },
+        { "target": "response.body", "path": "has_more", "op": "equals", "value": true }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products?starting_after=prod_03&limit=3",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hanya pakai ?limit=3 tanpa starting_after",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?limit=3",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Cursor salah starting_after=prod_02&limit=3",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?starting_after=prod_02&limit=3",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Pakai offset pagination ?page=2&limit=3",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?page=2&limit=3",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Cursor pagination jauh lebih cepat di database skala besar dan mencegah item terlewat atau muncul ganda.",
+  "relatedBlogSlug": "panduan-bab-2-get-dan-pagination",
+  "glossaryTerms": ["cursor-pagination", "query-param"]
+}

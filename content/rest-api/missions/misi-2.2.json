@@ -1,0 +1,104 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-2.2",
+  "slug": "path-parameter-dan-404",
+  "chapterNumber": 2,
+  "chapterTitle": "Mengambil Data (GET) & Navigasi Koleksi",
+  "orderInChapter": 2,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Path Parameter & Menangani 404 Not Found",
+  "subtitle": "Membidik satu resource produk spesifik lewat jalur URL dan memahami respons 404.",
+  "durationMinutes": 4,
+  "xp": 50,
+  "domainTag": "Katalog Produk UMKM",
+  "scenario": "Untuk membuka halaman detail \"Kopi Arabika Gayo\", klien memanggil Path Parameter /v1/products/prod_01. Pertama, uji terlebih dahulu bagaimana server merespons bila ID tidak ditemukan, atau langsung tembak ID prod_01 yang sah.",
+  "learningObjectives": [
+    "Membedakan endpoint koleksi (/v1/products) dengan endpoint tunggal (/v1/products/:id).",
+    "Memastikan respons 200 OK mengembalikan objek data produk prod_01."
+  ],
+  "initialRequest": {
+    "method": "GET",
+    "url": "{{base_url}}/v1/products/prod_999",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "path-prod-01",
+      "label": "Arahkan URL ke Path Parameter /v1/products/prod_01",
+      "expected": "GET /v1/products/prod_01",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" }
+      ]
+    },
+    {
+      "id": "status-200",
+      "label": "Status respons bernilai 200 OK",
+      "expected": "200",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" },
+        { "target": "response.status", "op": "equals", "value": 200 }
+      ]
+    },
+    {
+      "id": "single-item",
+      "label": "Data mengembalikan Kopi Arabika Gayo 250g",
+      "expected": "prod_01",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "GET" },
+        { "target": "request.path", "op": "equals", "value": "/v1/products/prod_01" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.id", "op": "equals", "value": "prod_01" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "GET",
+      "url": "{{base_url}}/v1/products/prod_01",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Selipkan /v1/products/prod_01 di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products?x=/v1/products/prod_01",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Meminta produk lain prod_02",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/products/prod_02",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Method salah PATCH ke /v1/products/prod_01",
+      "steps": [
+        {
+          "method": "PATCH",
+          "url": "{{base_url}}/v1/products/prod_01",
+          "headers": { "Content-Type": "application/json" },
+          "body": "{}"
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Gunakan Path Parameter untuk identitas resource wajib, dan siapkan penanganan UI ramah saat API membalas 404 RFC 9457.",
+  "relatedBlogSlug": "panduan-bab-2-get-dan-pagination",
+  "glossaryTerms": ["path-param", "status-code", "rfc-9457"]
+}
