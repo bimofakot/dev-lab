@@ -28,7 +28,7 @@ Semua angka di bawah sudah diuji coba Claude pada clone repo commit terbaru (10 
 
 **Constraints**: Cloudflare Pages Free 500 build/bulan, 1 build bersamaan; blok "Do not modify/remove" AI Studio tidak boleh disentuh
 
-**Scale/Scope**: 38 item kurikulum (25 misi), 1 materi (REST API)
+**Scale/Scope**: 31 item kurikulum (6 fondasi + 25 misi), 1 materi (REST API)
 
 ### Hasil uji coba yang menjadi dasar keputusan
 
@@ -55,7 +55,6 @@ Semua angka di bawah sudah diuji coba Claude pada clone repo commit terbaru (10 
 | Header keamanan | Lulus | CSP dengan pengecualian Giscus |
 | Alur, branch, CI | Lulus | `pull_request` (bukan `pull_request_target`), tanpa force push |
 
-**Catatan penyesuaian spec (butuh persetujuan pemilik):** FR-014 meminta dokumen menyebut "33 langkah", padahal aplikasi saat ini menampilkan 31 langkah karena 2 misi baru belum dibuat. Usulan: dokumen menulis **31 langkah saat ini, menjadi 33 setelah 2 misi baru (Bab 3 dan Bab 7)**, agar dokumen tidak berbeda dengan aplikasi.
 
 ## Keputusan Teknis
 
@@ -80,7 +79,7 @@ Semua angka di bawah sudah diuji coba Claude pada clone repo commit terbaru (10 
 - File tes:
   - `tests/missions.data.test.ts` — validasi data (FR-009): `itemCode` unik, `slug` unik, setiap `chapterNumber` ada di `CHAPTER_SUMMARIES`, dan setiap kode di `tests/fixtures/item-codes.json` masih ada atau punya alias di `DEPRECATED_ITEM_ALIASES`.
   - `tests/missions.grading.test.ts` — penilaian (FR-008): untuk setiap misi, `initialRequest` tidak lulus; untuk setiap misi yang punya `quickFillRequest`, kunci itu lulus. Request dijalankan dengan `executeVirtualRequest`, `createInitialVirtualState()`, dan `DEFAULT_VARIABLES`.
-- `tests/fixtures/item-codes.json` dibuat sekali dari daftar `itemCode` saat ini (38 kode) dan hanya boleh bertambah.
+- `tests/fixtures/item-codes.json` dibuat sekali dari daftar `itemCode` saat ini (31 kode) dan hanya boleh bertambah.
 
 ### D4. CI GitHub Actions
 
