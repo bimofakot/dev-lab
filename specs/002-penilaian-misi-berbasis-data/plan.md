@@ -247,3 +247,53 @@ README.md, CONTRIBUTING.md, catatan/catatan-sinkronisasi.md (ubah: lokasi data m
 | `after` dan `valueFrom` di katalog | Tanpa keduanya, jalan pintas 3.5, 4.4, 5.2, 6.1, 7.1 tidak bisa ditolak | Hanya menilai request terakhir: itulah penyebab celah saat ini |
 | Snapshot state di `sessionStorage` | Simulator memakai `Math.random()`, jadi jejak tidak bisa diputar ulang | Memutar ulang jejak saat reload: ID job dan ETag berubah sehingga `valueFrom` gagal |
 | Masa transisi gabungan JSON + misi lama | Memindah 25 misi sekaligus terlalu besar untuk satu tugas AI Studio | Pindah sekaligus: risiko besar dan sulit dicek |
+
+
+## Revisi R1 — hasil tinjauan (10 Des 2026)
+
+Bagian ini berlaku di atas teks sebelumnya. Bila ada yang bertentangan, ikuti bagian ini.
+
+### R1.1 Misi 3.5: job_id dari simulator
+- `POST /v1/orders/export` mengembalikan `newVariables: { job_id }`, sama seperti pola login dan refresh.
+- Kunci misi 2 langkah:
+  1. `POST {{base_url}}/v1/orders/export`
+  2. `GET {{base_url}}/v1/exports/{{job_id}}` dengan `after` = langkah 1.
+- Check langkah 2 memakai `valueFrom` dari langkah 1 (`response.body`, path `job_id`) untuk path request. Tanpa ini, jalan pintas "POST ekspor dulu, lalu GET `job_rekap_dec`" tetap lulus, karena syarat `after` saja sudah terpenuhi dan `job_rekap_dec` ada di state awal.
+- Polling langsung berstatus `ready` pada GET pertama.
+- `quickFillRequest` 3.5 diganti mengikuti kunci di atas. Nilai `job_rekap_dec` dihapus.
+- Jalan pintas yang harus gagal: GET ke ID job yang diketik langsung atau ditebak, dengan atau tanpa POST ekspor sebelumnya.
+
+### R1.2 Arti `after` dan `valueFrom` (menggantikan aturan "langkah pertama" di D2)
+- `after` terpenuhi bila **ada langkah mana pun sebelumnya** yang meluluskan check rujukan, bukan hanya langkah pertama.
+- `valueFrom` mengambil nilai dari langkah yang meluluskan check itu. Bila ada beberapa, cukup salah satunya cocok.
+- Akibatnya: pelajar yang mengirim POST ekspor dua kali lalu mem-poll job kedua tetap lulus.
+
+### R1.3 Jalan pintas misi 7.1 (menggantikan rumusan di tabel D7)
+- ETag awal `prod_01` konstan (`"prod-v1-a82c"`).
+- Jalan pintasnya: mengirim `If-None-Match: "prod-v1-a82c"` langsung tanpa GET sebelumnya.
+- Jalan pintas ini gagal karena syarat `after` (harus ada GET yang meluluskan check sebelumnya), bukan karena nilainya berbeda.
+
+### R1.4 FR-019: misi Webhook & HMAC
+- Simulator yang memverifikasi signature, lalu memberi flag di `response.flag`.
+- Katalog target dan operator tidak bertambah. Yang bertambah hanya nama flag baru.
+
+### R1.5 Misi 4.1: kunci mentah harus gagal
+- Syarat dinilai lewat `request.rawHeader`: header `X-API-Key` harus berisi `{{api_key}}`.
+- Simulator tetap menjawab 200 untuk kunci mentah `ms_pub_ongkir_2026`. Yang tidak terpenuhi hanya syarat misinya, dan labelnya menjelaskan bahwa kunci harus dipakai lewat variabel.
+
+### R1.6 State misi terpisah dari Sandbox (menggantikan D5 soal reset `virtualState` global)
+- `MissionPage` memegang `virtualState` sendiri dan mengirimnya ke `RequestWorkbench` lewat props.
+- Dirender sebagai `<MissionPage key={itemCode}>`, sehingga state bersih tiap kali pindah misi.
+- Sandbox tetap memakai state global di `LabContext` dan tidak tersentuh oleh pembukaan misi maupun Reset Misi.
+- Ini memenuhi FR-010 (Reset Misi) dan FR-011 (jejak hanya dari halaman misi itu).
+
+### R1.7 Batas 30 langkah jejak
+- Hasil per check = hasil tersimpan **ATAU** hasil penilaian baru.
+- Check yang sudah lulus tidak hilang saat jejak dipotong.
+
+### R1.8 FR-006: pesan galat validasi
+- Pesan galat validasi data misi memuat `itemCode` dan `id` syarat yang bermasalah.
+
+### R1.9 Status dokumen
+- Dengan revisi ini plan dikunci. Status `spec.md` fitur 002 diubah dari `Draft` menjadi `Disetujui`.
+
