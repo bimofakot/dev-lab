@@ -20,3 +20,4 @@ Jelaskan singkat masalah yang diselesaikan atau materi yang diperbarui.
 - [ ] Tidak ada rahasia/*secret* atau variabel lingkungan selain awalan `VITE_`
 - [ ] Tidak menyentuh blok `"Do not modify"` / `"Do not remove"` di `vite.config.ts`, skrip `dev` di `package.json`, maupun field terlarang di `metadata.json`
 - [ ] Tampilan dicek pada tema Daylight Studio (terang) dan Midnight Lab (gelap)
+- [ ] Jika mengubah UI atau `_headers`: konsol peramban bebas error/pelanggaran CSP dan Giscus di `/blog` tetap tampil

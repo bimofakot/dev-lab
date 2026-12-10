@@ -7,7 +7,6 @@
   <p>
     <a href="https://lab.massbim.my.id">Website Resmi</a> •
     <a href="catatan/PRD_v2.md">Arsip PRD v2.0</a> •
-    <a href="ops/QA_CHECKLIST.md">QA Checklist</a> •
     <a href="CONTRIBUTING.md">Panduan Kontribusi</a>
   </p>
   <br />
@@ -94,8 +93,6 @@ npm test        # Menjalankan tes otomatis Vitest (validasi data & penilaian mis
 ├── content/
 │   └── rest-api/missions/       # 25 definisi misi berbasis JSON (*.json) tervalidasi Zod
 ├── docs/assets/                 # Aset pratinjau dokumentasi
-├── ops/
-│   └── QA_CHECKLIST.md          # Daftar uji kualitas Rilis 1
 ├── public/                      # Aset statis, logo, _headers, _redirects, sitemap, rss.xml
 ├── src/
 │   ├── components/              # UI primitives, modal (Ctrl+K, Backup), workbench, simulator hero

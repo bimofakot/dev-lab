@@ -28,11 +28,14 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
 ### Poin pemantauan live (non-blocking)
 - *Managed Transforms* (*Add security headers*) di Cloudflare sudah dimatikan sehingga `public/_headers` (`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `Content-Security-Policy`) terkirim penuh tanpa tertimpa.
 - **Cloudflare Web Analytics** sudah diizinkan di `Content-Security-Policy` (`static.cloudflareinsights.com` & `cloudflareinsights.com`) serta dicatat di halaman Privasi; Google Search Console masih ditunda.
-- Widget **Giscus** di halaman Blog (`https://lab.massbim.my.id/blog`) dan daftar uji manual peramban di `ops/QA_CHECKLIST.md` (Milestone Rilis 1) diverifikasi oleh pemilik di peramban.
+- Widget **Giscus** di halaman Blog (`https://lab.massbim.my.id/blog`), bebas pelanggaran CSP di konsol F12, serta tampilan responsif tema terang/gelap Rilis 1 sudah terverifikasi oleh pemilik di peramban (`ops/QA_CHECKLIST.md` dihapus karena checklist sudah terpusat di `tasks.md` per fitur dan `.github/PULL_REQUEST_TEMPLATE.md`).
+- **Catatan backlog kecil (`public/blog/rss.xml`):** tombol **RSS Feed** di halaman Blog sudah mengarah ke `/blog/rss.xml`, tetapi isi berkasnya masih berupa kerangka `<channel>` tanpa `<item>` artikel—jadwalkan pengisian `<item>` artikel pada pembaruan mendatang.
 
-## Langkah berikutnya (Fitur 003)
+## Langkah berikutnya (Fitur 003 & Peta Jalan Rilis)
 
-- Siap merancang **`specs/003-<nama-fitur>/`** sesuai pilihan pemilik (kandidat dari dokumen: 2 misi baru Track 1 di Bab 3 & Bab 7 agar genap 33 langkah, pemolesan rasa game/XP, atau fondasi Rilis 2).
+- Siap merancang **`specs/003-<nama-fitur>/`** sesuai pilihan pemilik (kandidat: 2 misi baru Track 1 di Bab 3 & Bab 7 agar genap 33 langkah, pemolesan rasa game/XP, atau fondasi Rilis 2).
+- **Rilis 2 (Backend, Akun & Sertifikat):** Google & GitHub OAuth, *Union-Merge Sync*, *logout hygiene*, ujian bab dinilai server, *Spaced Repetition*, `/verify/:certificateCode`, serta ekspor & hapus akun penuh sesuai **UU PDP**.
+- **Rilis 3 (Multi-Track & Kontributor):** materi berikutnya **SQL** (dijalankan di *Web Worker*), lalu **Git** (*Linux CLI* belum diputuskan), serta alur kontributor misi berbasis data.
 
 ## Keputusan produk (ringkasan acuan)
 
@@ -49,6 +52,6 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
 - Bab baru menjadi bab lanjutan/pilihan. Sertifikat v2 hanya jika bab baru jadi inti atau lebih dari sekitar sepertiga isi inti berubah. Kode misi tetap.
 - Akun dan sertifikat menyusul setelah lab matang. Daftar akun baru diminta di tahap capstone/sertifikat.
 - Alur pengguna baru: coba satu request tanpa login, mulai, tanya pengalaman, kuis penempatan (hanya yang sudah pernah), pengenalan, bab dan misi, ujian, lanjutkan belajar.
-- Materi berikutnya: SQL, lalu Git. Linux CLI belum diputuskan. Misi kontributor berupa data, bukan kode.
+- Materi berikutnya: SQL (dalam *Web Worker*), lalu Git. Linux CLI belum diputuskan. Misi kontributor berupa data, bukan kode.
 - Tema mengikuti pengaturan perangkat.
 - Referensi desain: W3Schools, TryHackMe, Duolingo, Brilliant, dan sumber lain.
