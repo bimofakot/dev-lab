@@ -12,7 +12,7 @@ const req = (
 export const CHAPTER_SUMMARIES = [
   { chapterNumber: 1, title: 'Cara Kerja Web & Anatomi HTTP', subtitle: '6 Fondasi Visual + Micro-Drill sebelum menembak API' },
   { chapterNumber: 2, title: 'Mengambil Data (GET) & Navigasi Koleksi', subtitle: 'Field Mask, Path Param, Query Filter, Offset & Cursor Pagination' },
-  { chapterNumber: 3, title: 'Mengubah Data & Proses Asinkron', subtitle: 'POST 201, Validasi 400 vs 422, PATCH vs PUT, DELETE, & 202 Accepted' },
+  { chapterNumber: 3, title: 'Mengubah Data & Proses Asinkron', subtitle: 'POST 201, Validasi 400 vs 422, PATCH vs PUT, DELETE, 202 Accepted & Konflik 409' },
   { chapterNumber: 4, title: 'Autentikasi, Otorisasi & Variabel', subtitle: 'API Key, Chained Bearer Login, 401 vs 403, & Refresh Token' },
   { chapterNumber: 5, title: 'Kontrak OpenAPI, Versioning & CORS', subtitle: 'Content Negotiation 415, API Sunset 410, & Preflight OPTIONS' },
   { chapterNumber: 6, title: 'Keamanan API Nyata (OWASP Top 10)', subtitle: 'Audit BOLA/IDOR, Broken Function Auth, & Mass Assignment' },

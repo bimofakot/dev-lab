@@ -23,9 +23,9 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
 
 ### Sorotan Fitur Rilis 1 (`v2.0.0`)
 
-- **Track 1 — REST API & HTTP Lab (8 Bab / 31 langkah saat ini, menjadi 33 setelah 2 misi baru di Bab 3 dan Bab 7):**
+- **Track 1 — REST API & HTTP Lab (8 Bab / 33 langkah: 6 fondasi + 27 misi):**
   - **Bab 1 (6 Fondasi Visual + Micro-Drill):** Perjalanan DNS/TLS/HTTP, penamaan resource REST, larangan PII di URL, Headers vs Body, JSON & ISO 8601 WIB, serta Status Code & RFC 9457.
-  - **Bab 2–8 (25 Misi Praktik Berjenjang):** Dari `GET` dasar, *Field Mask*, *Offset vs Cursor Pagination*, `POST`/`PATCH`/`DELETE`, `202 Accepted` *polling*, `Bearer Token` & `Refresh Flow`, *OpenAPI* & *CORS Preflight*, audit **OWASP API Top 10** (*BOLA/IDOR*, *Broken Function Auth*, *Mass Assignment*), keandalan ala Stripe (`ETag 304`, `429 Rate Limit`, `Idempotency-Key`), hingga **2 Misi Capstone Incident Debugging**—seluruhnya didefinisikan sebagai data JSON di `content/rest-api/missions/*.json` dengan penilaian berbasis jejak langkah.
+  - **Bab 2–8 (27 Misi Praktik Berjenjang):** Dari `GET` dasar, *Field Mask*, *Offset vs Cursor Pagination*, `POST`/`PATCH`/`DELETE`, `202 Accepted` *polling*, konflik *state* `409 Conflict`, `Bearer Token` & `Refresh Flow`, *OpenAPI* & *CORS Preflight*, audit **OWASP API Top 10** (*BOLA/IDOR*, *Broken Function Auth*, *Mass Assignment*), keandalan ala Stripe (`ETag 304`, `429 Rate Limit`, `Idempotency-Key`, *Webhook signature + anti-replay + idempotensi*), hingga **2 Misi Capstone Incident Debugging**—seluruhnya didefinisikan sebagai data JSON di `content/rest-api/missions/*.json` dengan penilaian berbasis jejak langkah.
 - **Request Workbench & Stateful Virtual Router:**
   - Mendukung 6 HTTP Method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`, `OPTIONS`), interpolasi variabel `{{base_url}}`, generator kode 4 bahasa (`cURL`, `fetch`, `Axios`, `Python`), *timing waterfall*, serta *Anti-SSRF* dan *Anti-Prototype Pollution*.
 - **Free Sandbox & Webhook Simulator:**
@@ -91,7 +91,7 @@ npm test        # Menjalankan tes otomatis Vitest (validasi data & penilaian mis
 │   ├── PRD_v2.md                # Arsip PRD v2.0 (sumber utama sekarang di Spec Kit)
 │   └── catatan-sinkronisasi.md  # Catatan alur kerja & ringkasan perubahan
 ├── content/
-│   └── rest-api/missions/       # 25 definisi misi berbasis JSON (*.json) tervalidasi Zod
+│   └── rest-api/missions/       # 27 definisi misi berbasis JSON (*.json) tervalidasi Zod
 ├── docs/assets/                 # Aset pratinjau dokumentasi
 ├── public/                      # Aset statis, logo, _headers, _redirects, sitemap, rss.xml
 ├── src/
@@ -101,7 +101,7 @@ npm test        # Menjalankan tes otomatis Vitest (validasi data & penilaian mis
 │   ├── engine/                  # Virtual Router stateful, grader berbasis data, jejak langkah (trail)
 │   ├── pages/                   # Landing, Track, Mission, Sandbox, Blog, Support & 404
 │   └── utils/                   # Keamanan (Anti-Prototype Pollution, HMAC, lz-string) & storage
-├── tests/                       # Tes otomatis Vitest (skema, grader, trail, & 25 misi)
+├── tests/                       # Tes otomatis Vitest (skema, grader, trail, router, & 27 misi)
 └── .env.example                 # Template variabel lingkungan opsional
 ```
 
@@ -109,7 +109,7 @@ npm test        # Menjalankan tes otomatis Vitest (validasi data & penilaian mis
 
 ## Peta Jalan Rilis
 
-- **Rilis 1 (Aktif — `v2.0.0`):** Core Lab, Track 1 (8 Bab / 31 langkah saat ini, menjadi 33 setelah 2 misi baru), Request Workbench, Sandbox & Webhook Simulator, Blog Interaktif, `Ctrl + K`, dan Cadangan JSON lokal.
+- **Rilis 1 (Aktif — `v2.0.0`):** Core Lab, Track 1 (8 Bab / 33 langkah: 6 fondasi + 27 misi), Request Workbench, Sandbox & Webhook Simulator, Blog Interaktif, `Ctrl + K`, dan Cadangan JSON lokal.
 - **Rilis 2 (Berikutnya):** Sinkronisasi awan (Cloudflare Workers + D1), Google & GitHub OAuth, Spaced Repetition (*Asah Ingatan 3 Menit*), Sertifikat verifikabel `/verify/:certificateCode`, serta kepatuhan penuh UU PDP.
 - **Rilis 3 (Jangka Menengah):** Ekspansi materi berikutnya yaitu **SQL, lalu Git** (SQL WASM dan *Git & Terminal Workflow*), sementara **Linux CLI** masih berstatus *belum diputuskan*; selain itu mencakup Web Security/TypeScript, mode kohort kelas, serta studio pembuat misi komunitas.
 

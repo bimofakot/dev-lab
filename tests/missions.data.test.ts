@@ -24,10 +24,10 @@ function containsFunctionValue(value: unknown): boolean {
 }
 
 describe('Validasi data misi dan kurikulum', () => {
-  it('tepat 25 file JSON misi tersedia dan seluruhnya lolos MissionDefinitionSchema', () => {
+  it('tepat 27 file JSON misi tersedia dan seluruhnya lolos MissionDefinitionSchema', () => {
     const entries = Object.entries(rawMissionFiles);
-    expect(entries).toHaveLength(25);
-    expect(MISSIONS_FROM_JSON).toHaveLength(25);
+    expect(entries).toHaveLength(27);
+    expect(MISSIONS_FROM_JSON).toHaveLength(27);
 
     for (const [filePath, raw] of entries) {
       const result = validateMissionDefinition(raw);

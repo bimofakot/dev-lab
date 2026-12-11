@@ -55,6 +55,7 @@ const VirtualStateLightSchema = z.object({
   rateLimitCounter: z.number(),
   activeTokens: z.record(z.string(), z.unknown()),
   refreshTokens: z.record(z.string(), z.unknown()),
+  processedWebhookIds: z.array(z.string()).default([]),
   capstoneFixed: z.object({
     endpointMigrated: z.boolean(),
     authRefreshed: z.boolean(),

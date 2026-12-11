@@ -51,7 +51,7 @@ export interface VirtualState {
     customerName: string;
     items: Array<{ productId: string; qty: number }>;
     totalIdr: number;
-    status: 'pending' | 'paid' | 'shipped';
+    status: 'pending' | 'paid' | 'shipped' | 'cancelled';
     createdAt: string;
   }>;
   shipments: Array<{
@@ -82,6 +82,7 @@ export interface VirtualState {
   rateLimitCounter: number;
   activeTokens: Record<string, { userId: string; role: 'cashier' | 'admin'; expired: boolean }>;
   refreshTokens: Record<string, { userId: string; role: 'cashier' | 'admin' }>;
+  processedWebhookIds: string[];
   capstoneFixed: {
     endpointMigrated: boolean;
     authRefreshed: boolean;

@@ -145,6 +145,13 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     category: 'REST',
     shortDefinition: 'Spesifikasi kontrak resmi yang mendefinisikan endpoint, field wajib, tipe data, dan kemungkinan status respons sebuah API.',
   },
+  {
+    id: 'conflict-409',
+    term: '409 Conflict (RFC 9110)',
+    category: 'HTTP',
+    shortDefinition: 'Status error ketika format request valid (bukan 400/422), tetapi operasi bertentangan dengan state resource saat ini di server—misalnya membatalkan pesanan yang sudah dibayar.',
+    example: 'POST /v1/orders/ord_101/cancel -> 409 ORDER_ALREADY_PAID',
+  },
 ];
 
 export function findGlossaryTerm(idOrKeyword: string): GlossaryTerm | undefined {

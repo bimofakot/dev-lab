@@ -5,9 +5,9 @@ import { runSteps } from '../src/engine/trail';
 
 const missions = TRACK_REST_API_ITEMS.filter((item) => item.type === 'mission');
 
-describe('Penilaian seluruh 25 misi berbasis data (runSteps + gradeMission)', () => {
-  it('memiliki tepat 25 misi berbasis checks, key, dan shortcuts', () => {
-    expect(missions).toHaveLength(25);
+describe('Penilaian seluruh 27 misi berbasis data (runSteps + gradeMission)', () => {
+  it('memiliki tepat 27 misi berbasis checks, key, dan shortcuts', () => {
+    expect(missions).toHaveLength(27);
     for (const mission of missions) {
       expect(mission.checks?.length ?? 0, `${mission.itemCode} harus punya checks`).toBeGreaterThanOrEqual(1);
       expect(mission.key?.length ?? 0, `${mission.itemCode} harus punya key`).toBeGreaterThanOrEqual(1);

@@ -1,0 +1,121 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-3.6",
+  "slug": "konflik-state-409-rfc9110",
+  "chapterNumber": 3,
+  "chapterTitle": "Mengubah Data & Proses Asinkron",
+  "orderInChapter": 6,
+  "type": "mission",
+  "helpTier": "quick-fill",
+  "title": "Konflik State Bisnis (409 Conflict)",
+  "subtitle": "Membedakan penolakan konflik state RFC 9110 (409) dari validasi input (422).",
+  "durationMinutes": 5,
+  "xp": 75,
+  "domainTag": "Kasir Warung Digital",
+  "scenario": "Pelanggan ingin membatalkan pesanan. Request awal mencoba membatalkan ord_101, tetapi ord_101 sudah dibayar (paid) sehingga server menolak dengan 409 Conflict (ORDER_ALREADY_PAID). Langkah 1: kirim request awal ke /v1/orders/ord_101/cancel untuk mengamati 409 Conflict. Langkah 2: batalkan pesanan ord_102 yang masih berstatus pending lewat POST /v1/orders/ord_102/cancel hingga sukses 200 OK.",
+  "learningObjectives": [
+    "Memahami kapan API mengembalikan 409 Conflict (RFC 9110) dibandingkan 400 atau 422.",
+    "Mengubah state pesanan yang memenuhi syarat menjadi \"cancelled\" lewat endpoint aksi spesifik."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/orders/ord_101/cancel",
+    "headers": {},
+    "body": ""
+  },
+  "checks": [
+    {
+      "id": "observe-409",
+      "label": "Amati penolakan 409 Conflict pada ord_101 yang sudah paid",
+      "expected": "POST /v1/orders/ord_101/cancel -> 409 (ORDER_ALREADY_PAID)",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/orders/ord_101/cancel" },
+        { "target": "response.status", "op": "equals", "value": 409 },
+        { "target": "response.body", "path": "code", "op": "equals", "value": "ORDER_ALREADY_PAID" }
+      ]
+    },
+    {
+      "id": "cancel-pending-order",
+      "label": "Batalkan pesanan ord_102 yang berstatus pending hingga status \"cancelled\"",
+      "expected": "POST /v1/orders/ord_102/cancel -> 200 dengan status=\"cancelled\"",
+      "after": "observe-409",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/orders/ord_102/cancel" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "data.status", "op": "equals", "value": "cancelled" },
+        { "target": "state", "path": "orders.1.status", "op": "equals", "value": "cancelled" }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/orders/ord_101/cancel",
+      "headers": {},
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/orders/ord_102/cancel",
+      "headers": {},
+      "body": ""
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Langsung batalkan ord_102 tanpa mengamati 409 pada ord_101",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/orders/ord_102/cancel",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Memakai DELETE /v1/orders/ord_102 alih-alih POST /cancel",
+      "steps": [
+        {
+          "method": "DELETE",
+          "url": "{{base_url}}/v1/orders/ord_102",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Amati 409 lalu salah memakai DELETE /v1/orders/ord_102",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/orders/ord_101/cancel",
+          "headers": {},
+          "body": ""
+        },
+        {
+          "method": "DELETE",
+          "url": "{{base_url}}/v1/orders/ord_102",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/orders/ord_102/cancel di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/orders?x=/v1/orders/ord_102/cancel",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Gunakan 409 Conflict (disertai detail RFC 9457) ketika format input klien benar, tetapi aksi bertabrakan dengan state resource saat ini di server.",
+  "relatedBlogSlug": "panduan-bab-3-write-dan-async",
+  "glossaryTerms": ["status-code", "rfc-9457", "conflict-409"]
+}

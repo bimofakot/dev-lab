@@ -93,6 +93,7 @@ export function createInitialVirtualState(): VirtualState {
     refreshTokens: {
       ms_ref_kasir_2026: { userId: 'usr_bimo', role: 'cashier' },
     },
+    processedWebhookIds: [],
     capstoneFixed: {
       endpointMigrated: false,
       authRefreshed: false,
@@ -152,6 +153,7 @@ function statusTextFor(code: number): string {
     403: 'Forbidden',
     404: 'Not Found',
     406: 'Not Acceptable',
+    409: 'Conflict',
     410: 'Gone',
     415: 'Unsupported Media Type',
     422: 'Unprocessable Entity',
@@ -247,6 +249,9 @@ function simpleHash(str: string): string {
   }
   return (h >>> 0).toString(16);
 }
+
+const SIMULATED_WEBHOOK_NOW_SEC = 1765180800;
+const WEBHOOK_TOLERANCE_SEC = 300;
 
 export function executeVirtualRequest(
   rawReq: LabRequest,
@@ -925,6 +930,81 @@ export function executeVirtualRequest(
     };
   }
 
+  const orderCancelMatch = pathname.match(/^\/v1\/orders\/([^/]+)\/cancel$/);
+  if (orderCancelMatch && method === 'POST') {
+    const orderId = orderCancelMatch[1];
+    const found = state.orders.find((o) => o.id === orderId);
+    if (!found) {
+      return {
+        response: problemResponse(
+          404,
+          'Pesanan Tidak Ditemukan',
+          `Resource pesanan dengan ID "${orderId}" tidak terdaftar.`,
+          pathname,
+          'ORDER_NOT_FOUND',
+          undefined,
+          undefined,
+          'Periksa kembali ID pesanan (misal ord_101 atau ord_102).'
+        ),
+        nextState: state,
+      };
+    }
+
+    if (found.status !== 'pending') {
+      const conflictDetails: Record<
+        'paid' | 'cancelled' | 'shipped',
+        { code: string; title: string; detail: string }
+      > = {
+        paid: {
+          code: 'ORDER_ALREADY_PAID',
+          title: 'Konflik State: Pesanan Sudah Dibayar (409 Conflict)',
+          detail: `Pesanan "${orderId}" sudah berstatus "paid" sehingga tidak dapat dibatalkan lewat endpoint cancel.`,
+        },
+        cancelled: {
+          code: 'ORDER_ALREADY_CANCELLED',
+          title: 'Konflik State: Pesanan Sudah Dibatalkan (409 Conflict)',
+          detail: `Pesanan "${orderId}" sudah berstatus "cancelled" sebelumnya.`,
+        },
+        shipped: {
+          code: 'ORDER_ALREADY_SHIPPED',
+          title: 'Konflik State: Pesanan Sudah Dikirim (409 Conflict)',
+          detail: `Pesanan "${orderId}" sudah berstatus "shipped" dan tidak dapat dibatalkan.`,
+        },
+      };
+      const info = conflictDetails[found.status];
+      return {
+        response: problemResponse(
+          409,
+          info.title,
+          info.detail,
+          pathname,
+          info.code,
+          undefined,
+          undefined,
+          'Status 409 Conflict (RFC 9110) berarti format request valid (bukan 400/422), tetapi bertentangan dengan state resource di server saat ini.'
+        ),
+        nextState: state,
+      };
+    }
+
+    const nextOrders = state.orders.map((o) =>
+      o.id === orderId ? { ...o, status: 'cancelled' as const } : o
+    );
+    const updatedOrder = nextOrders.find((o) => o.id === orderId)!;
+    return {
+      response: jsonResponse(
+        200,
+        {
+          data: updatedOrder,
+          message: 'Pesanan berhasil dibatalkan.',
+        },
+        undefined,
+        'Pesanan berstatus pending berhasil dibatalkan sehingga statusnya berubah menjadi cancelled.'
+      ),
+      nextState: { ...state, orders: nextOrders },
+    };
+  }
+
   if (pathname === '/v1/admin/audit-logs' && method === 'GET') {
     const authHeader = getHeaderCaseInsensitive(resolvedHeaders, 'Authorization') ?? '';
     const token = authHeader.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
@@ -1340,6 +1420,126 @@ export function executeVirtualRequest(
       nextState: {
         ...state,
         capstoneFixed: { ...state.capstoneFixed, webhookVerified: true },
+      },
+    };
+  }
+
+  // --- ROUTE: /v1/webhooks/qris (Webhook Signature, Anti-Replay & Idempotent Delivery) ---
+  if (pathname === '/v1/webhooks/qris' && method === 'POST') {
+    const contentType = getHeaderCaseInsensitive(resolvedHeaders, 'Content-Type') ?? '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return {
+        response: problemResponse(
+          415,
+          'Content-Type Wajib application/json',
+          'Endpoint penerima webhook QRIS hanya menerima payload dengan Content-Type: application/json.',
+          pathname,
+          'UNSUPPORTED_MEDIA_TYPE',
+          undefined,
+          undefined,
+          'Tambahkan header Content-Type: application/json pada tab Headers.'
+        ),
+        nextState: state,
+      };
+    }
+
+    const rawEventId = parsedBody?.id;
+    const eventId = typeof rawEventId === 'string' ? rawEventId.trim() : '';
+    if (!eventId) {
+      return {
+        response: problemResponse(
+          422,
+          'Field id Event Webhook Wajib Diisi',
+          'Payload webhook wajib menyertakan string "id" yang tidak kosong untuk pelacakan idempotensi.',
+          pathname,
+          'MISSING_EVENT_ID',
+          [{ field: 'id', code: 'REQUIRED', message: 'Sertakan ID event webhook yang valid (misal "evt_qris_701").' }],
+          undefined,
+          'Setiap event webhook memiliki id unik agar server dapat mengenali pengiriman ulang (at-least-once delivery).'
+        ),
+        nextState: state,
+      };
+    }
+
+    const sig = getHeaderCaseInsensitive(resolvedHeaders, 'X-Signature-256') ?? '';
+    if (!sig.startsWith('sha256=') || sig.length < 20) {
+      return {
+        response: problemResponse(
+          401,
+          'Signature Webhook Tidak Valid (401)',
+          'Header X-Signature-256 wajib diawali "sha256=" dengan panjang minimal 20 karakter.',
+          pathname,
+          'WEBHOOK_SIGNATURE_INVALID',
+          undefined,
+          undefined,
+          'Sertakan header X-Signature-256: sha256=<hex> yang sesuai dengan kontrak OpenAPI.'
+        ),
+        nextState: state,
+      };
+    }
+
+    const rawTs = (getHeaderCaseInsensitive(resolvedHeaders, 'X-Webhook-Timestamp') ?? '').trim();
+    const ts = /^\d+$/.test(rawTs) ? Number(rawTs) : Number.NaN;
+    if (
+      !Number.isSafeInteger(ts) ||
+      Math.abs(ts - SIMULATED_WEBHOOK_NOW_SEC) > WEBHOOK_TOLERANCE_SEC
+    ) {
+      return {
+        response: problemResponse(
+          401,
+          'Timestamp Webhook Kedaluwarsa atau Tidak Valid (401)',
+          `Header X-Webhook-Timestamp harus berupa Unix epoch dalam rentang ±${WEBHOOK_TOLERANCE_SEC} detik dari waktu server simulator (${SIMULATED_WEBHOOK_NOW_SEC}).`,
+          pathname,
+          'WEBHOOK_TIMESTAMP_EXPIRED',
+          undefined,
+          undefined,
+          `Perbarui X-Webhook-Timestamp ke rentang ${SIMULATED_WEBHOOK_NOW_SEC - WEBHOOK_TOLERANCE_SEC}..${SIMULATED_WEBHOOK_NOW_SEC + WEBHOOK_TOLERANCE_SEC} (misal ${SIMULATED_WEBHOOK_NOW_SEC}) untuk mencegah replay attack.`
+        ),
+        nextState: state,
+      };
+    }
+
+    const eventType =
+      typeof parsedBody?.type === 'string' && parsedBody.type.trim()
+        ? parsedBody.type
+        : 'qris.settlement';
+
+    if (state.processedWebhookIds.includes(eventId)) {
+      return {
+        response: jsonResponse(
+          200,
+          {
+            verified: true,
+            event_id: eventId,
+            type: eventType,
+            processed: true,
+            duplicate: true,
+            message: 'Event duplikat dikenali — diabaikan secara idempoten tanpa eksekusi ganda.',
+          },
+          undefined,
+          'Event yang sama dikirim ulang dan ditandai duplicate: true tanpa memproses transaksi dua kali.'
+        ),
+        nextState: state,
+      };
+    }
+
+    return {
+      response: jsonResponse(
+        200,
+        {
+          verified: true,
+          event_id: eventId,
+          type: eventType,
+          processed: true,
+          duplicate: false,
+          message: 'Event webhook diterima dan diproses untuk pertama kali.',
+        },
+        undefined,
+        'Signature dan timestamp valid! Coba kirim ulang event id yang sama untuk membuktikan penanganan idempoten.'
+      ),
+      nextState: {
+        ...state,
+        processedWebhookIds: [...state.processedWebhookIds, eventId],
       },
     };
   }

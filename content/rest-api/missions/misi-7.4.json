@@ -1,0 +1,199 @@
+{
+  "trackSlug": "rest-api",
+  "itemCode": "misi-7.4",
+  "slug": "webhook-signature-dan-idempotensi",
+  "chapterNumber": 7,
+  "chapterTitle": "Keandalan Produksi (Stripe-Grade)",
+  "orderInChapter": 4,
+  "type": "mission",
+  "helpTier": "openapi",
+  "title": "Verifikasi Webhook, Anti-Replay & Idempotensi Event",
+  "subtitle": "Menolak timestamp kedaluwarsa, memverifikasi signature HMAC, dan menangani duplikat event QRIS.",
+  "durationMinutes": 6,
+  "xp": 100,
+  "domainTag": "Fintech QRIS & VA",
+  "scenario": "Gateway pembayaran mengirim notifikasi pelunasan QRIS ke POST /v1/webhooks/qris. Request awal membawa X-Webhook-Timestamp kedaluwarsa (1765170000) sehingga ditolak 401. Perbaiki timestamp agar masuk jendela toleransi waktu server simulator (1765180800 ± 300 detik), kirim sekali untuk melihat duplicate: false, lalu kirim ulang event dengan id yang sama persis untuk membuktikan penerima mengabaikan duplikat secara idempoten (duplicate: true).",
+  "learningObjectives": [
+    "Memverifikasi integritas pengirim webhook melalui header X-Signature-256 dan proteksi anti-replay X-Webhook-Timestamp.",
+    "Membuktikan penanganan at-least-once delivery agar event ber-id sama tidak diproses dua kali."
+  ],
+  "initialRequest": {
+    "method": "POST",
+    "url": "{{base_url}}/v1/webhooks/qris",
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+      "X-Webhook-Timestamp": "1765170000"
+    },
+    "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\",\n  \"data\": {\n    \"payment_id\": \"pay_qris_9921\",\n    \"amount_idr\": 156000\n  }\n}"
+  },
+  "openApiSpec": {
+    "method": "POST",
+    "path": "/v1/webhooks/qris",
+    "summary": "Listener webhook QRIS dengan verifikasi signature, anti-replay, dan idempotensi event",
+    "requiredHeaders": [
+      "Content-Type: application/json",
+      "X-Signature-256: sha256=<hex minimal 20 karakter>",
+      "X-Webhook-Timestamp: <unix epoch dalam rentang 1765180800 ± 300 detik>"
+    ],
+    "requestBodyFields": [
+      {
+        "name": "id",
+        "type": "string",
+        "required": true,
+        "example": "\"evt_qris_701\"",
+        "description": "ID unik event webhook untuk melacak duplikasi at-least-once delivery"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "required": false,
+        "example": "\"qris.settlement\"",
+        "description": "Jenis event notifikasi pembayaran"
+      }
+    ],
+    "responses": [
+      {
+        "status": 200,
+        "description": "Webhook valid (duplicate: false pada pengiriman pertama, duplicate: true pada pengiriman ulang)"
+      },
+      {
+        "status": 401,
+        "description": "X-Signature-256 tidak valid atau X-Webhook-Timestamp di luar jendela toleransi ±300 detik"
+      },
+      {
+        "status": 422,
+        "description": "Field id event webhook kosong atau tidak disertakan"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "verify-fresh-webhook",
+      "label": "Kirim webhook valid pertama kali (processed: true, duplicate: false)",
+      "expected": "POST /v1/webhooks/qris -> 200 dengan duplicate=false",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/webhooks/qris" },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "processed", "op": "equals", "value": true },
+        { "target": "response.body", "path": "duplicate", "op": "equals", "value": false }
+      ]
+    },
+    {
+      "id": "idempotent-duplicate",
+      "label": "Kirim ulang event ber-id sama untuk membuktikan idempotensi (duplicate: true)",
+      "expected": "POST ulang id sama -> 200 dengan duplicate=true",
+      "after": "verify-fresh-webhook",
+      "all": [
+        { "target": "request.method", "op": "equals", "value": "POST" },
+        { "target": "request.path", "op": "equals", "value": "/v1/webhooks/qris" },
+        {
+          "target": "request.body",
+          "path": "id",
+          "op": "equals",
+          "valueFrom": {
+            "check": "verify-fresh-webhook",
+            "target": "response.body",
+            "path": "event_id"
+          }
+        },
+        { "target": "response.status", "op": "equals", "value": 200 },
+        { "target": "response.body", "path": "duplicate", "op": "equals", "value": true }
+      ]
+    }
+  ],
+  "key": [
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/webhooks/qris",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+        "X-Webhook-Timestamp": "1765180800"
+      },
+      "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\",\n  \"data\": {\n    \"payment_id\": \"pay_qris_9921\",\n    \"amount_idr\": 156000\n  }\n}"
+    },
+    {
+      "method": "POST",
+      "url": "{{base_url}}/v1/webhooks/qris",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+        "X-Webhook-Timestamp": "1765180800"
+      },
+      "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\",\n  \"data\": {\n    \"payment_id\": \"pay_qris_9921\",\n    \"amount_idr\": 156000\n  }\n}"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kirim 1x saja dengan header valid tanpa menguji pengiriman ulang",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/webhooks/qris",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Kirim 2x dengan id event berbeda (evt_qris_701 lalu evt_qris_702)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/webhooks/qris",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\"\n}"
+        },
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/webhooks/qris",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=9a4f7c2e1b80d3a55f6e2c1b9d8a7f04",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_702\",\n  \"type\": \"qris.settlement\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Mengirim tanpa X-Signature-256 valid (signature terlalu pendek)",
+      "steps": [
+        {
+          "method": "POST",
+          "url": "{{base_url}}/v1/webhooks/qris",
+          "headers": {
+            "Content-Type": "application/json",
+            "X-Signature-256": "sha256=pendek",
+            "X-Webhook-Timestamp": "1765180800"
+          },
+          "body": "{\n  \"id\": \"evt_qris_701\",\n  \"type\": \"qris.settlement\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Selipkan /v1/webhooks/qris di query string",
+      "steps": [
+        {
+          "method": "GET",
+          "url": "{{base_url}}/v1/payments?x=/v1/webhooks/qris",
+          "headers": {},
+          "body": ""
+        }
+      ]
+    }
+  ],
+  "productionTakeaway": "Penerima webhook produksi wajib memvalidasi signature HMAC, menolak timestamp kedaluwarsa (anti-replay), dan mencatat event.id agar pengiriman ulang tidak memicu eksekusi ganda.",
+  "relatedBlogSlug": "panduan-bab-7-keandalan-produksi",
+  "glossaryTerms": ["webhooks", "idempotency-key", "status-code"]
+}

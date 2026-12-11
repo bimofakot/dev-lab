@@ -132,6 +132,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'validasi-400-vs-422-rfc9457',
       'patch-vs-put-update',
       'long-running-operation-202',
+      'konflik-state-409-rfc9110',
     ],
     sections: [
       {
@@ -159,6 +160,14 @@ export const BLOG_POSTS: BlogPost[] = [
             body: '',
           },
         },
+      },
+      {
+        id: 'conflict-409',
+        heading: '3. Konflik State Bisnis: Kapan Memakai 409 Conflict',
+        paragraphs: [
+          'Ketika request sudah sah secara sintaks maupun tipe data, tetapi melanggar aturan transisi state di server—seperti membatalkan pesanan yang sudah berstatus paid—kembalikan 409 Conflict (RFC 9110) dengan kode error RFC 9457 yang jelas, bukan 422 atau 400.',
+        ],
+        glossaryHighlights: ['conflict-409', 'rfc-9457'],
       },
     ],
   },
@@ -297,6 +306,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'http-caching-etag-304',
       'rate-limiting-429-retry-after',
       'idempotency-key-dan-webhook-qris',
+      'webhook-signature-dan-idempotensi',
     ],
     sections: [
       {
@@ -320,6 +330,14 @@ export const BLOG_POSTS: BlogPost[] = [
             body: '{\n  "method": "QRIS",\n  "amount_idr": 78000\n}',
           },
         },
+      },
+      {
+        id: 'webhook-anti-replay',
+        heading: '2. Verifikasi Signature Webhook, Anti-Replay & Event Duplikat',
+        paragraphs: [
+          'Pada sisi penerima webhook, verifikasi header X-Signature-256 dan pastikan X-Webhook-Timestamp berada dalam jendela toleransi (±300 detik) untuk mencegah replay attack. Karena pengiriman bersifat at-least-once, catat event.id yang sudah diproses agar pengiriman ulang dibalas 200 OK secara idempoten tanpa eksekusi ganda.',
+        ],
+        glossaryHighlights: ['webhooks', 'idempotency-key'],
       },
     ],
   },
