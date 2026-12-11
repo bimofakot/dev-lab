@@ -1,9 +1,14 @@
 import { z } from 'zod';
+import type { BadgeId } from '../data/badges';
 import type {
   CompletedProgressRecord,
+  DailyGoalState,
+  DailyGoalTarget,
   DailyStreakState,
+  EarnedBadgeRecord,
   ProgressStoreV3,
   RequestHistoryEntry,
+  ThemeMode,
   TrackRankInfo,
 } from '../types/lab';
 
@@ -57,10 +62,26 @@ const RequestHistoryEntrySchema = z.object({
   responsePreview: z.string(),
 });
 
+const OnboardingSchema = z.object({
+  experience: z.enum(['beginner', 'experienced']).optional(),
+  introCompletedAt: z.string().optional(),
+});
+
+const DailyGoalSchema = z.object({
+  targetSteps: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+  dateKey: z.string().regex(DATE_KEY_REGEX).nullable(),
+  completedToday: z.number().int().min(0),
+});
+
+const EarnedBadgeSchema = z.object({
+  earnedAt: z.string(),
+});
+
 export const ProgressStoreV3Schema = z.object({
   schemaVersion: z.literal(3),
   curriculumVersion: z.string(),
   theme: z.enum(['light', 'dark']),
+  themeMode: z.enum(['system', 'light', 'dark']).optional(),
   completedItems: z.record(z.string(), CompletedProgressRecordSchema),
   placementResult: z
     .object({
@@ -70,6 +91,9 @@ export const ProgressStoreV3Schema = z.object({
       completedAt: z.string(),
     })
     .optional(),
+  onboarding: OnboardingSchema.optional(),
+  dailyGoal: DailyGoalSchema.optional(),
+  earnedBadges: z.record(z.string(), EarnedBadgeSchema).optional(),
   requestHistory: z.array(RequestHistoryEntrySchema).max(MAX_HISTORY_ENTRIES),
   variables: z.record(z.string(), z.string()),
   trackRanks: z.record(z.string(), z.number().int().min(0).max(10)).optional(),
@@ -94,12 +118,38 @@ export function createDefaultStreakState(): DailyStreakState {
   };
 }
 
+export function getSystemPrefersDark(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches;
+}
+
+export function resolveTheme(mode: ThemeMode, prefersDark: boolean): 'light' | 'dark' {
+  if (mode === 'dark') return 'dark';
+  if (mode === 'light') return 'light';
+  return prefersDark ? 'dark' : 'light';
+}
+
+export function createDefaultDailyGoalState(): DailyGoalState {
+  return {
+    targetSteps: 1,
+    dateKey: null,
+    completedToday: 0,
+  };
+}
+
 export function createDefaultProgressStore(): ProgressStoreV3 {
+  const defaultMode: ThemeMode = 'system';
   return {
     schemaVersion: 3,
     curriculumVersion: CURRICULUM_VERSION,
-    theme: 'light',
+    theme: resolveTheme(defaultMode, getSystemPrefersDark()),
+    themeMode: defaultMode,
     completedItems: {},
+    onboarding: {},
+    dailyGoal: createDefaultDailyGoalState(),
+    earnedBadges: {},
     requestHistory: [],
     variables: { ...DEFAULT_VARIABLES },
     trackRanks: { 'rest-api': 0 },
@@ -131,10 +181,20 @@ function normalizeStore(data: z.infer<typeof ProgressStoreV3Schema>): ProgressSt
 
   const safeVars = sanitizeStringRecord(data.variables);
   const safeTrackRanks = sanitizeStringRecord(data.trackRanks);
+  const safeEarnedBadges = sanitizeStringRecord(data.earnedBadges);
+  const resolvedThemeMode: ThemeMode = data.themeMode ?? data.theme;
+  const resolvedTheme: 'light' | 'dark' = data.themeMode
+    ? resolveTheme(data.themeMode, getSystemPrefersDark())
+    : data.theme;
 
   return {
     ...data,
+    theme: resolvedTheme,
+    themeMode: resolvedThemeMode,
     completedItems: normalizedItems,
+    onboarding: data.onboarding ?? {},
+    dailyGoal: data.dailyGoal ?? createDefaultDailyGoalState(),
+    earnedBadges: safeEarnedBadges,
     variables: { ...DEFAULT_VARIABLES, ...safeVars },
     trackRanks: { 'rest-api': 0, ...safeTrackRanks },
     streak: data.streak
@@ -170,7 +230,10 @@ export function loadProgressStore(): ProgressStoreV3 {
         theme?: 'light' | 'dark';
       };
       const migrated = createDefaultProgressStore();
-      if (legacy.theme === 'dark') migrated.theme = 'dark';
+      if (legacy.theme === 'dark' || legacy.theme === 'light') {
+        migrated.theme = legacy.theme;
+        migrated.themeMode = legacy.theme;
+      }
       if (legacy.completedItems && typeof legacy.completedItems === 'object') {
         for (const [k, v] of Object.entries(legacy.completedItems)) {
           if (UNSAFE_KEYS.has(k)) continue;
@@ -542,4 +605,141 @@ export function recordDailyStreakActivity(
     freezeUsedDates: reconciled.freezeUsedDates ?? [],
   };
 }
+
+// ==================== TARGET HARIAN OPSIONAL 3 TINGKAT ====================
+
+export const DAILY_GOAL_OPTIONS: ReadonlyArray<{
+  targetSteps: DailyGoalTarget;
+  label: string;
+  description: string;
+}> = [
+  { targetSteps: 1, label: 'Santai', description: '1 langkah/hari' },
+  { targetSteps: 2, label: 'Rutin', description: '2 langkah/hari' },
+  { targetSteps: 3, label: 'Fokus', description: '3 langkah/hari' },
+];
+
+export function reconcileDailyGoalForToday(
+  dailyGoalInput?: Partial<DailyGoalState>,
+  todayKey = getLocalDateKey()
+): DailyGoalState {
+  const targetSteps: DailyGoalTarget =
+    dailyGoalInput?.targetSteps === 2 || dailyGoalInput?.targetSteps === 3
+      ? dailyGoalInput.targetSteps
+      : 1;
+  const isSameDay = dailyGoalInput?.dateKey === todayKey;
+  const completedToday = isSameDay ? Math.max(0, dailyGoalInput?.completedToday ?? 0) : 0;
+
+  return {
+    targetSteps,
+    dateKey: todayKey,
+    completedToday,
+  };
+}
+
+export function recordDailyGoalStep(
+  dailyGoalInput?: Partial<DailyGoalState>,
+  todayKey = getLocalDateKey()
+): DailyGoalState {
+  const reconciled = reconcileDailyGoalForToday(dailyGoalInput, todayKey);
+  return {
+    ...reconciled,
+    completedToday: reconciled.completedToday + 1,
+  };
+}
+
+export function setDailyGoalTarget(
+  dailyGoalInput: Partial<DailyGoalState> | undefined,
+  targetSteps: DailyGoalTarget,
+  todayKey = getLocalDateKey()
+): DailyGoalState {
+  const reconciled = reconcileDailyGoalForToday(dailyGoalInput, todayKey);
+  return {
+    ...reconciled,
+    targetSteps,
+  };
+}
+
+// ==================== EVALUASI MONOTONIK 10 LENCANA ====================
+
+function isChapterCompleted(
+  completedItems: Record<string, CompletedProgressRecord>,
+  chapterCodes: string[]
+): boolean {
+  if (chapterCodes.length === 0) return false;
+  return chapterCodes.every((code) => {
+    const key = resolveItemKey(code.includes(':') ? code : `rest-api:${code}`);
+    return Boolean(completedItems[key]);
+  });
+}
+
+export interface EvaluateBadgesInput {
+  completedItems: Record<string, CompletedProgressRecord>;
+  streak?: DailyStreakState;
+  chapterItemCodes: string[][];
+  existingEarnedBadges?: Record<string, EarnedBadgeRecord>;
+  nowIso?: string;
+}
+
+export interface EvaluateBadgesResult {
+  earnedBadges: Record<string, EarnedBadgeRecord>;
+  newlyUnlockedIds: BadgeId[];
+}
+
+export function evaluateUnlockedBadges({
+  completedItems,
+  streak,
+  chapterItemCodes,
+  existingEarnedBadges,
+  nowIso = new Date().toISOString(),
+}: EvaluateBadgesInput): EvaluateBadgesResult {
+  const earnedBadges: Record<string, EarnedBadgeRecord> = {
+    ...sanitizeStringRecord(existingEarnedBadges),
+  };
+  const newlyUnlockedIds: BadgeId[] = [];
+  const records = Object.values(completedItems);
+
+  const checks: Array<[BadgeId, boolean]> = [
+    ['first-step', records.length >= 1],
+    ['gatekeeper', isChapterCompleted(completedItems, chapterItemCodes[0] ?? [])],
+    [
+      'crud-crafter',
+      isChapterCompleted(completedItems, chapterItemCodes[1] ?? []) &&
+        isChapterCompleted(completedItems, chapterItemCodes[2] ?? []),
+    ],
+    [
+      'auth-knight',
+      isChapterCompleted(completedItems, chapterItemCodes[3] ?? []) &&
+        isChapterCompleted(completedItems, chapterItemCodes[4] ?? []),
+    ],
+    ['reliability-guard', isChapterCompleted(completedItems, chapterItemCodes[6] ?? [])],
+    [
+      'incident-conqueror',
+      chapterItemCodes.length >= 8 &&
+        countCompletedChapters(completedItems, chapterItemCodes) >= chapterItemCodes.length,
+    ],
+    ['owasp-hunter', isChapterCompleted(completedItems, chapterItemCodes[5] ?? [])],
+    ['precision-shot', records.filter((rec) => rec.firstTryBonus === true).length >= 5],
+    [
+      'steady-flame',
+      Math.max(streak?.longestStreak ?? 0, streak?.currentStreak ?? 0) >= 3,
+    ],
+    [
+      'independent-builder',
+      records.filter((rec) => rec.usedQuickFill !== true).length >= 10,
+    ],
+  ];
+
+  for (const [badgeId, unlocked] of checks) {
+    if (unlocked && !earnedBadges[badgeId]) {
+      earnedBadges[badgeId] = { earnedAt: nowIso };
+      newlyUnlockedIds.push(badgeId);
+    }
+  }
+
+  return {
+    earnedBadges,
+    newlyUnlockedIds,
+  };
+}
+
 

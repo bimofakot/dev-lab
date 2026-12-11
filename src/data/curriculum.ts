@@ -162,7 +162,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     durationMinutes: 4,
     xp: 10,
     domainTag: 'Error Handling Modern',
-    scenario: 'Anda tidak perlu menghafal puluhan kode secara acak: 2xx berarti sukses, 3xx pengalihan/cache, 4xx kesalahan pengirim (klien), dan 5xx masalah di server. Standar modern RFC 9457 membungkus detail error secara seragam.',
+    scenario: 'Kamu tidak perlu menghafal puluhan kode secara acak: 2xx berarti sukses, 3xx pengalihan/cache, 4xx kesalahan pengirim (klien), dan 5xx masalah di server. Standar modern RFC 9457 membungkus detail error secara seragam.',
     learningObjectives: [
       'Memetakan situasi nyata ke kelompok status code yang tepat.',
       'Membaca properti type, title, status, detail, instance, dan errors[] pada RFC 9457.',

@@ -64,7 +64,7 @@ export function BackupModal() {
               Cadangan Progres Lokal (JSON)
             </h2>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Simpan atau pulihkan progres belajar Anda (massbim_lab_v3) saat berpindah peramban sebelum fitur akun cloud hadir di Rilis 2.
+              Simpan atau pulihkan progres belajarmu (massbim_lab_v3) saat berpindah peramban sebelum fitur akun cloud hadir di Rilis 2.
             </p>
           </div>
           <button

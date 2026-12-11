@@ -192,7 +192,7 @@ export const BLOG_POSTS: BlogPost[] = [
         id: '401-vs-403',
         heading: '1. Jangan Tertukar: 401 Unauthorized vs 403 Forbidden',
         paragraphs: [
-          '401 sebenarnya bermakna "Unauthenticated": server belum mengenal siapa Anda karena token hilang, salah, atau kedaluwarsa. Sebaliknya, 403 Forbidden berarti identitas Anda sudah dikenal, tetapi peran Anda (misal kasir) tidak diizinkan mengakses resource admin.',
+          '401 sebenarnya bermakna "Unauthenticated": server belum mengenal siapa kamu karena token hilang, salah, atau kedaluwarsa. Sebaliknya, 403 Forbidden berarti identitas kamu sudah dikenal, tetapi peran kamu (misal kasir) tidak diizinkan mengakses resource admin.',
         ],
         glossaryHighlights: ['bearer-token', 'api-key', 'status-code'],
         tryInLab: {

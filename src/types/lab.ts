@@ -281,10 +281,32 @@ export interface TrackRankInfo {
   totalChapters: number;
 }
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+export type OnboardingExperience = 'beginner' | 'experienced';
+
+export interface OnboardingState {
+  experience?: OnboardingExperience;
+  introCompletedAt?: string;
+}
+
+export type DailyGoalTarget = 1 | 2 | 3;
+
+export interface DailyGoalState {
+  targetSteps: DailyGoalTarget;
+  dateKey: string | null;
+  completedToday: number;
+}
+
+export interface EarnedBadgeRecord {
+  earnedAt: string;
+}
+
 export interface ProgressStoreV3 {
   schemaVersion: 3;
   curriculumVersion: string;
   theme: 'light' | 'dark';
+  themeMode?: ThemeMode;
   completedItems: Record<string, CompletedProgressRecord>;
   placementResult?: {
     score: number;
@@ -292,6 +314,9 @@ export interface ProgressStoreV3 {
     recommendedChapter: number;
     completedAt: string;
   };
+  onboarding?: OnboardingState;
+  dailyGoal?: DailyGoalState;
+  earnedBadges?: Record<string, EarnedBadgeRecord>;
   requestHistory: RequestHistoryEntry[];
   variables: Record<string, string>;
   trackRanks?: Record<string, number>;

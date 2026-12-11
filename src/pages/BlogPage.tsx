@@ -148,7 +148,7 @@ function GiscusDiscussion({ slug, title }: { slug: string; title: string }) {
           </p>
           <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             {scriptFailed
-              ? 'Widget Giscus tidak dapat dimuat pada koneksi atau sandbox saat ini. Anda tetap bisa membuka utas tanya jawab langsung melalui GitHub Discussions.'
+              ? 'Widget Giscus tidak dapat dimuat pada koneksi atau sandbox saat ini. Kamu tetap bisa membuka utas tanya jawab langsung melalui GitHub Discussions.'
               : 'Widget komentar Giscus aktif otomatis setelah variabel repositori GitHub Discussions dikonfigurasi di lingkungan deploy. Untuk saat ini, ajukan pertanyaan seputar materi ini langsung di GitHub Discussions.'}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">

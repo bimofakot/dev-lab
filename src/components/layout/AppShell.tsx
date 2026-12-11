@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Database, Flame, Moon, Search, Sun } from 'lucide-react';
+import { Database, Flame, Monitor, Moon, Search, Sun } from 'lucide-react';
 import { useLab } from '../../context/LabContext';
 import { TRACK_REST_API_ITEMS } from '../../data/curriculum';
 import { ToastBanner } from '../ui/Primitives';
@@ -9,8 +9,8 @@ import { BackupModal } from '../modals/BackupModal';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const {
-    store,
-    toggleTheme,
+    themeMode,
+    cycleThemeMode,
     totalXp,
     completedCount,
     rank,
@@ -154,19 +154,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-label={store.theme === 'light' ? 'Aktifkan Midnight Lab (Gelap)' : 'Aktifkan Daylight Studio (Terang)'}
+              onClick={cycleThemeMode}
+              aria-label={
+                themeMode === 'system'
+                  ? 'Mode tema: Sistem. Klik untuk pindah ke Daylight Studio.'
+                  : themeMode === 'light'
+                    ? 'Mode tema: Daylight Studio. Klik untuk pindah ke Midnight Lab.'
+                    : 'Mode tema: Midnight Lab. Klik untuk kembali ke tema Sistem.'
+              }
+              title="Ganti mode tema: Sistem / Daylight / Midnight"
               className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 whitespace-nowrap shrink-0 dark:border-[#263042] dark:bg-[#1B2230] dark:text-slate-200"
             >
-              {store.theme === 'light' ? (
+              {themeMode === 'system' ? (
                 <>
-                  <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden sm:inline">Midnight</span>
+                  <Monitor className="h-3.5 w-3.5 text-[#13529E] dark:text-[#22D3EE]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Sistem</span>
+                </>
+              ) : themeMode === 'light' ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+                  <span className="hidden sm:inline">Daylight</span>
                 </>
               ) : (
                 <>
-                  <Sun className="h-3.5 w-3.5 text-[#2BF0FB]" aria-hidden="true" />
-                  <span className="hidden sm:inline">Daylight</span>
+                  <Moon className="h-3.5 w-3.5 text-[#2BF0FB]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Midnight</span>
                 </>
               )}
             </button>
@@ -185,7 +197,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               Massbim Dev Lab (lab.massbim.my.id) · oleh massbim dev
             </p>
             <p>
-              Progres belajar Rilis 1 disimpan lokal di peramban Anda (massbim_lab_v3). Kode aplikasi berlisensi MIT · Materi kurikulum CC BY-SA 4.0.
+              Progres belajar Rilis 1 disimpan lokal di peramban kamu (massbim_lab_v3). Kode aplikasi berlisensi MIT · Materi kurikulum CC BY-SA 4.0.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

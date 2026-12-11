@@ -46,6 +46,9 @@ export function ChangelogPage() {
             <li>
               <strong>Progres Lokal, XP, Pangkat &amp; Streak:</strong> Skema <code className="font-mono">massbim_lab_v3</code> dengan validasi Zod, skala XP 10/20/30 (+5 percobaan pertama), pangkat berbasis bab tuntas (<code className="font-mono">Pendatang</code>–<code className="font-mono">Arsitek</code>), serta streak harian lokal dengan 2 <em>Streak Freeze</em>.
             </li>
+            <li>
+              <strong>Dunia Kodepolis, Tema Perangkat &amp; Lencana:</strong> 8 kawasan Kodepolis dengan pendamping <em>Ping</em>, tema otomatis mengikuti perangkat (<code className="font-mono">Sistem</code> / <code className="font-mono">Daylight</code> / <code className="font-mono">Midnight</code>), alur mulai sesuai pengalaman tanpa login, target harian opsional 3 tingkat, serta 10 lencana kemahiran dan temuan.
+            </li>
           </ul>
         </section>
 
@@ -68,14 +71,14 @@ export function ChangelogPage() {
         <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-6 dark:border-[#263042] dark:bg-[#131822]/60">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-[#263042]">
             <h2 className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-              Rilis 3 · Ekosistem Track 2–5, Kohort &amp; Studio Pembuat Misi
+              Rilis 3 · Ekspansi Track Praktik WebAssembly &amp; Ekosistem Belajar
             </h2>
             <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
               Rencana Jangka Menengah
             </span>
           </div>
           <ul className="mt-4 space-y-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            <li>Ekspansi Track 2 (Database &amp; SQL WASM), Track 3 (Git Branching), Track 4 (Linux CLI), dan Track 5 (Prompt Engineering).</li>
+            <li>Ekspansi materi lanjutan di WebAssembly Worker: <strong>SQL (WASM)</strong> terlebih dahulu, lalu <strong>Git</strong> (ekspansi track lain seperti Linux CLI akan diputuskan kemudian sesuai kebutuhan).</li>
             <li>Ruang kolaborasi kelas (<code className="font-mono">/cohort</code>), pembuat misi visual (<code className="font-mono">/studio</code>), dan papan pantau mentor.</li>
           </ul>
         </section>
@@ -102,10 +105,10 @@ export function PrivacyPage() {
       <div className="mt-6 space-y-6 text-sm leading-[1.75] text-slate-700 dark:text-slate-300">
         <section className="space-y-2">
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-slate-100">
-            1. Penyimpanan Lokal di Peramban Anda
+            1. Penyimpanan Lokal di Peramban Kamu
           </h2>
           <p>
-            Pada Rilis 1, seluruh progres misi, XP, hasil tes penempatan, variabel lingkungan simulator, serta 25 riwayat permintaan terakhir disimpan sepenuhnya secara lokal di <code className="font-mono">localStorage</code> peramban Anda dengan kunci <code className="font-mono">massbim_lab_v3</code>. Untuk statistik kunjungan dan performa halaman secara agregat tanpa <em>cookie</em> maupun pelacakan lintas situs, situs ini menggunakan <strong>Cloudflare Web Analytics</strong>. Kami tidak memasang <em>cookie</em> pelacak iklan maupun mengirim data latihan Anda ke server pihak ketiga.
+            Pada Rilis 1, seluruh progres misi, XP, hasil tes penempatan, variabel lingkungan simulator, serta 25 riwayat permintaan terakhir disimpan sepenuhnya secara lokal di <code className="font-mono">localStorage</code> peramban kamu dengan kunci <code className="font-mono">massbim_lab_v3</code>. Untuk statistik kunjungan dan performa halaman secara agregat tanpa <em>cookie</em> maupun pelacakan lintas situs, situs ini menggunakan <strong>Cloudflare Web Analytics</strong>. Kami tidak memasang <em>cookie</em> pelacak iklan maupun mengirim data latihan kamu ke server pihak ketiga.
           </p>
         </section>
 
@@ -114,7 +117,7 @@ export function PrivacyPage() {
             2. Jaminan Simulator Terisolasi (Anti-SSRF)
           </h2>
           <p>
-            Seluruh request yang Anda kirimkan melalui Request Workbench maupun Sandbox diproses oleh Virtual Router di dalam memori peramban Anda. Simulator menolak host eksternal selain domain virtual <code className="font-mono">api.massbim.lab</code> dan tidak pernah menembakkan permintaan jaringan ke alamat IP lokal maupun layanan eksternal dari peramban.
+            Seluruh request yang kamu kirimkan melalui Request Workbench maupun Sandbox diproses oleh Virtual Router di dalam memori peramban kamu. Simulator menolak host eksternal selain domain virtual <code className="font-mono">api.massbim.lab</code> dan tidak pernah menembakkan permintaan jaringan ke alamat IP lokal maupun layanan eksternal dari peramban.
           </p>
         </section>
 
@@ -123,7 +126,7 @@ export function PrivacyPage() {
             3. Kendali Penuh &amp; Kesiapan UU PDP
           </h2>
           <p>
-            Anda dapat mengunduh cadangan JSON kapan saja atau menghapus seluruh data lokal melalui menu <strong>Cadangan JSON</strong> di bilah utilitas. Saat fitur akun awan diluncurkan pada Rilis 2, kami akan menyediakan mekanisme persetujuan eksplisit, ekspor data portabel, serta penghapusan akun permanen sesuai Undang-Undang Perlindungan Data Pribadi (UU PDP).
+            Kamu dapat mengunduh cadangan JSON kapan saja atau menghapus seluruh data lokal melalui menu <strong>Cadangan JSON</strong> di bilah utilitas. Saat fitur akun awan diluncurkan pada Rilis 2, kami akan menyediakan mekanisme persetujuan eksplisit, ekspor data portabel, serta penghapusan akun permanen sesuai Undang-Undang Perlindungan Data Pribadi (UU PDP).
           </p>
         </section>
       </div>
@@ -151,7 +154,7 @@ export function TermsPage() {
             1. Lisensi Ganda (Dual Licensing)
           </h2>
           <p>
-            <strong>Kode Sumber Aplikasi &amp; Simulator Engine:</strong> Dilisensikan di bawah lisensi <strong>MIT</strong>. Anda bebas mempelajari, memodifikasi, dan menggunakan ulang komponen teknis dengan mencantumkan atribusi hak cipta asli.
+            <strong>Kode Sumber Aplikasi &amp; Simulator Engine:</strong> Dilisensikan di bawah lisensi <strong>MIT</strong>. Kamu bebas mempelajari, memodifikasi, dan menggunakan ulang komponen teknis dengan mencantumkan atribusi hak cipta asli.
           </p>
           <p>
             <strong>Materi Kurikulum, Studi Kasus &amp; Artikel Blog:</strong> Dilisensikan di bawah <strong>Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)</strong>. Pengajar dan komunitas dipersilakan mengadaptasi materi untuk keperluan edukasi dengan menyertakan atribusi kepada <em>massbim dev</em> serta lisensi turunan yang setara.

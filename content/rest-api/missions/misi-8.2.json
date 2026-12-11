@@ -111,7 +111,7 @@
       ]
     }
   ],
-  "productionTakeaway": "Selamat! Anda telah menuntaskan seluruh fondasi hingga pola keandalan produksi Track 1 REST API & HTTP Lab.",
+  "productionTakeaway": "Selamat! Kamu telah menuntaskan seluruh fondasi hingga pola keandalan produksi Track 1 REST API & HTTP Lab.",
   "relatedBlogSlug": "panduan-bab-8-capstone-debugging",
   "glossaryTerms": ["webhooks", "idempotency-key", "header"]
 }

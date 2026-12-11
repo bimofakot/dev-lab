@@ -5,7 +5,7 @@ description: "Rencana implementasi fitur 005: Dunia Kodepolis, Maskot Ping, Sapa
 # Implementation Plan: Dunia Kodepolis, Alur Pengguna Baru, Tema Perangkat, Target Harian & Lencana
 
 **Branch**: `main` | **Date**: 2026-12-11 | **Spec**: `specs/005-kodepolis-alur-baru-dan-lencana/spec.md`  
-**Prasyarat Urutan**: Fitur **`004-progres-xp-pangkat-dan-umpan`** diselesaikan lebih dulu (`getLocalDateKey`, `streak`, `usedQuickFill`, `firstTryBonus`, `trackRanks`) karena Fitur `005` langsung memanfaatkan helper tanggal lokal dan metadata penyelesaian tersebut.
+**Prasyarat Urutan**: Fitur **`004-progres-xp-pangkat-dan-umpan`** sudah selesai (`getLocalDateKey`, `streak`, `usedQuickFill`, `firstTryBonus`, `trackRanks` telah tersedia) sehingga Fitur `005` dapat langsung dimulai dari Phase 1.
 
 ---
 

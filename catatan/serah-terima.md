@@ -1,6 +1,6 @@
 # Serah Terima Massbim Dev Lab
 
-Diperbarui: 11 Desember 2026. Status terbaru: Fitur `001`–`003` selesai; Fitur `004` (sinkronisasi UI 33 langkah, XP `10/20/30`, pangkat kemajuan, streak harian lokal, serta pengisian `rss.xml` & `sitemap.xml`) selesai di kode, tes & preview AI Studio, siap push ke `main`.
+Diperbarui: 11 Desember 2026. Status terbaru: Fitur `001`–`005` selesai di kode & terverifikasi tes otomatis penuh (`193` tes), menuntaskan seluruh cakupan **Rilis 1**; siap diverifikasi di preview AI Studio, push ke `main`, lalu PR merge ke `production` sebelum merancang `006`.
 
 ## Untuk sesi yang melanjutkan
 
@@ -10,6 +10,12 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
 
 - **AI Studio** mengerjakan riset (kode nyata + referensi standar di internet), penulisan dokumen `specs/`, penulisan kode, serta menjalankan `npm run lint`, `npm run build`, dan `npm test` secara langsung, bisa **per tugas** (`"kerjakan tugas T0xx"`) maupun **per fase** (`"kerjakan Phase X"`) sesuai pilihan pemilik.
 - **Pemilik** memutuskan kapan push dari panel GitHub AI Studio ke `main` (untuk menguji GitHub Actions CI & Cloudflare Preview sambil menghemat kuota 500 build/bulan Cloudflare), serta mengelola PR `main` → `production`, GitHub web, dan dasbor Cloudflare.
+- **Ritme Push & PR Merge (Acuan Tetap):**
+  - Kerja & verifikasi antar-fase cukup dilakukan lokal (`lint`, `build`, `test`) + preview AI Studio (tidak perlu push tiap tugas kecil).
+  - **Jangan menunda PR merge `main` → `production` terlalu jauh (mis. sampai `010`):** lakukan PR merge **per tonggak fitur/rilis** agar lompatan arsitektur tetap aman dan mudah diuji di domain produksi nyata (`lab.massbim.my.id`):
+    1. **Tonggak Rilis 1 (`003` + `004` + `005`):** bila `003+004` ditunda untuk hemat build, merge sekaligus setelah `005` tuntas sehingga Rilis 1 statis 100% matang sebelum masuk backend Rilis 2.
+    2. **Tonggak Rilis 2 (`006`, lalu `007`):** PR merge per fitur besar (setelah backend Hono/D1/OAuth stabil di `006`, lalu setelah ujian server & sertifikat stabil di `007`) karena OAuth & URL verifikasi butuh pengujian domain produksi nyata.
+    3. **Tonggak Rilis 3 (`008+`):** PR merge per track/fitur (SQL WASM + PWA di `008`, Git Lab & Kontributor/Kohort di `009+`).
 - Setiap tugas baru yang menambah file perlu dicatat daftar file-nya untuk dicocokkan pada daftar *changed files* sebelum push.
 - Pesan commit jangan terlalu ringkas: judul, lalu rincian apa yang berubah dan alasannya.
 - Sebelum push dari AI Studio: cocokkan daftar *changed files* (pastikan `vite.config.ts`, `metadata.json`, dan skrip `dev` di `package.json` tidak berubah sembarangan). Jangan pernah force push.
@@ -34,6 +40,12 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
   - Penggantian pangkat Inggris berbasis XP menjadi pangkat Bahasa Indonesia berbasis jumlah bab tuntas (`Pendatang`–`Arsitek`, monotonik tidak pernah turun) serta *daily streak* lokal `YYYY-MM-DD` (reset `00.00` waktu setempat, `visibilitychange`, maksimal `2` *Streak Freeze*).
   - Pengisian lengkap 8 artikel blog ke `public/blog/rss.xml` (RFC 822 + `atom:link`), `public/sitemap.xml`, dan `<link rel="alternate">` di `index.html`, beserta tes otomatis (`tests/progress-and-rank.test.ts` & `tests/feeds-and-curriculum.test.ts`).
 
+- **Fitur 005 (`005-kodepolis-alur-baru-dan-lencana`) — Selesai (`T001`–`T011` tuntas, siap cek preview `T012`):**
+  - **Tema Perangkat Patuh CSP:** `public/theme-init.js` + `<script src="/theme-init.js">` di `index.html` (nol inline script), `themeMode: 'system' | 'light' | 'dark'`, listener OS real-time, serta tombol pengalih 3 mode (`Sistem` / `Daylight` / `Midnight`) di `AppShell.tsx` dengan kompatibilitas backup pra-005.
+  - **Dunia Kodepolis, Ping & Nada *"kamu"*:** `src/data/kodepolis.ts` (8 kawasan & penjaga suasana), `src/components/ui/PingMascot.tsx` (*"Praktik dulu, paham kemudian"*), serta penyeragaman penuh sapaan `"Anda"` → `"kamu"` di UI, kurikulum, blog, `virtualRouter.ts`, dan 6 JSON misi (serta penyelarasan Rilis 3 `ChangelogPage` ke `PRD_v2.md`).
+  - **Alur Pengguna Baru, Target Harian & 10 Lencana:** `HeroFlowSimulator.tsx` menjalankan `executeVirtualRequest` nyata pada state terisolasi dengan kontrol parameter cepat; `PlacementQuiz.tsx` memakai alur *Tanya Pengalaman → Kuis Kondisional → Pengenalan Ping*; `src/data/badges.ts` + `storage.ts` + `TrackPage.tsx` menambahkan target harian 3 tingkat (`1 / 2 / 3`) dan 10 lencana kemahiran/temuan monotonik, diuji otomatis di `tests/onboarding-theme-badges.test.ts`.
+  - **Daftar file baru Fitur 005 (untuk pencocokan *changed files* sebelum push):** `public/theme-init.js`, `src/data/kodepolis.ts`, `src/data/badges.ts`, `src/components/ui/PingMascot.tsx`, `tests/onboarding-theme-badges.test.ts`, serta folder spesifikasi `specs/005-kodepolis-alur-baru-dan-lencana/{spec.md,plan.md,tasks.md}`.
+
 ### Poin pemantauan live (non-blocking)
 - *Managed Transforms* (*Add security headers*) di Cloudflare sudah dimatikan sehingga `public/_headers` (`X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, dan `Content-Security-Policy`) terkirim penuh tanpa tertimpa.
 - **Cloudflare Web Analytics** sudah diizinkan di `Content-Security-Policy` (`static.cloudflareinsights.com` & `cloudflareinsights.com`) serta dicatat di halaman Privasi; Google Search Console masih ditunda.
@@ -41,9 +53,11 @@ Baca berurutan: file ini, `.specify/memory/constitution.md`, `AGENTS.md`, lalu `
 
 ## Langkah berikutnya (Peta Jalan Rilis)
 
-- Setelah pemilik memverifikasi preview Fitur `004` (`T012`) dan merge `main` → `production`, kandidat fitur berikutnya (`specs/005-...`): fondasi Rilis 2 (backend Cloudflare Workers + D1, OAuth, sinkronisasi awan, ujian bab, & sertifikat) atau pemolesan lain sesuai prioritas pemilik.
-- **Rilis 2 (Backend, Akun & Sertifikat):** Google & GitHub OAuth, *Union-Merge Sync*, *logout hygiene*, ujian bab dinilai server, *Spaced Repetition*, `/verify/:certificateCode`, serta ekspor & hapus akun penuh sesuai **UU PDP**.
-- **Rilis 3 (Multi-Track & Kontributor):** materi berikutnya **SQL** (dijalankan di *Web Worker*), lalu **Git** (*Linux CLI* belum diputuskan), serta alur kontributor misi berbasis data.
+- **Tonggak Tutup Rilis 1 (Sekarang):** setelah pemilik selesai meninjau preview AI Studio (`T012`), 🚀 push ke `main`, verifikasi CI hijau & preview Cloudflare, lalu buat **1 PR `main` → `production` dan merge** untuk menayangkan Rilis 1 penuh (`003` + `004` + `005`) di `lab.massbim.my.id`.
+- **Rilis 2 (`006` & `007` — dirancang setelah Tonggak Rilis 1 tayang):**
+  - **`006` (Fondasi Backend, Akun & UU PDP):** Cloudflare Workers (Hono) + D1 (Drizzle ORM) + Better Auth (Google & GitHub OAuth, *Global Session Revocation*, *Logout Hygiene*), *Union-Merge Sync*, serta ekspor & hapus akun sesuai **UU PDP**.
+  - **`007` (Ujian Bab Server, Sertifikat & Asah Ingatan):** ujian bab privat dinilai server (3 kesempatan + cooldown bertingkat), penerbitan sertifikat PDF + Share Card + `/verify/:certificateCode`, profil `/u/:username`, dan *Spaced Repetition* ("Asah Ingatan 3 Menit").
+- **Rilis 3 (`008+` — Multi-Track & Kontributor):** materi berikutnya **SQL** (`sql.js` WASM di *Web Worker* + *IndexedDB* + PWA), lalu **Git** (*Linux CLI* belum diputuskan), serta alur kontributor misi berbasis data (`/studio`, DCO) & `/cohort/:code`.
 
 ## Keputusan produk (ringkasan acuan)
 

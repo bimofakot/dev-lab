@@ -1,27 +1,41 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type {
+  DailyGoalState,
+  DailyGoalTarget,
   DailyStreakState,
+  EarnedBadgeRecord,
+  OnboardingExperience,
+  OnboardingState,
   ProgressStoreV3,
   RequestHistoryEntry,
+  ThemeMode,
   TrackRankInfo,
   VirtualState,
 } from '../types/lab';
+import { getBadgeById, type BadgeId } from '../data/badges';
 import { CHAPTER_SUMMARIES, getItemsByChapter } from '../data/curriculum';
 import { createInitialVirtualState } from '../engine/virtualRouter';
 import {
   appendRequestHistory,
   applyItemCompletion,
   countCompletedChapters,
+  createDefaultDailyGoalState,
   createDefaultProgressStore,
   createDefaultStreakState,
+  evaluateUnlockedBadges,
   getLocalDateKey,
+  getSystemPrefersDark,
   getTrackRank,
   importProgressJson,
   loadProgressStore,
+  reconcileDailyGoalForToday,
   reconcileStreakForToday,
+  recordDailyGoalStep,
   recordDailyStreakActivity,
   resolveItemKey,
+  resolveTheme,
   saveProgressStore,
+  setDailyGoalTarget,
   type CompletionAwardResult,
 } from '../utils/storage';
 
@@ -32,20 +46,35 @@ const REST_API_CHAPTER_ITEM_CODES: string[][] = CHAPTER_SUMMARIES.map((ch) =>
 function reconcileStoreProgress(rawStore: ProgressStoreV3): ProgressStoreV3 {
   const todayKey = getLocalDateKey();
   const reconciledStreak = reconcileStreakForToday(rawStore.streak, todayKey);
+  const reconciledDailyGoal = reconcileDailyGoalForToday(rawStore.dailyGoal, todayKey);
   const completedChapters = countCompletedChapters(
     rawStore.completedItems,
     REST_API_CHAPTER_ITEM_CODES
   );
   const storedTier = rawStore.trackRanks?.['rest-api'] ?? 0;
   const rankInfo = getTrackRank(completedChapters, CHAPTER_SUMMARIES.length, storedTier);
+  const badgeResult = evaluateUnlockedBadges({
+    completedItems: rawStore.completedItems,
+    streak: reconciledStreak,
+    chapterItemCodes: REST_API_CHAPTER_ITEM_CODES,
+    existingEarnedBadges: rawStore.earnedBadges,
+  });
+  const themeMode: ThemeMode = rawStore.themeMode ?? rawStore.theme;
+  const resolvedTheme = rawStore.themeMode
+    ? resolveTheme(rawStore.themeMode, getSystemPrefersDark())
+    : rawStore.theme;
 
   return {
     ...rawStore,
+    themeMode,
+    theme: resolvedTheme,
     trackRanks: {
       ...rawStore.trackRanks,
       'rest-api': rankInfo.tier,
     },
     streak: reconciledStreak,
+    dailyGoal: reconciledDailyGoal,
+    earnedBadges: badgeResult.earnedBadges,
   };
 }
 
@@ -56,6 +85,10 @@ interface ToastState {
   undoAction?: () => void;
 }
 
+export type MarkItemCompletedResult = CompletionAwardResult & {
+  newlyUnlockedBadgeIds: BadgeId[];
+};
+
 interface LabContextValue {
   store: ProgressStoreV3;
   virtualState: VirtualState;
@@ -65,16 +98,24 @@ interface LabContextValue {
   completedCount: number;
   rank: TrackRankInfo;
   streak: DailyStreakState;
+  dailyGoal: DailyGoalState;
+  earnedBadges: Record<string, EarnedBadgeRecord>;
+  onboarding: OnboardingState;
+  themeMode: ThemeMode;
   toggleTheme: () => void;
+  cycleThemeMode: () => void;
   markItemCompleted: (
     itemCode: string,
     xp: number,
     options?: { isFirstTry?: boolean; usedQuickFill?: boolean }
-  ) => CompletionAwardResult;
+  ) => MarkItemCompletedResult;
   isItemCompleted: (itemCode: string) => boolean;
   updateVariables: (patch: Record<string, string>) => void;
   recordHistory: (entry: RequestHistoryEntry) => void;
   savePlacement: (score: number, total: number, recommendedChapter: number) => void;
+  saveOnboardingExperience: (experience: OnboardingExperience) => void;
+  completeOnboardingIntro: () => void;
+  updateDailyGoalTarget: (targetSteps: DailyGoalTarget) => void;
   importBackup: (raw: string) => { ok: boolean; error?: string };
   resetAllProgress: () => void;
   toast: ToastState | null;
@@ -97,6 +138,8 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
   const [isSearchOpen, setSearchOpen] = useState(false);
   const [isBackupOpen, setBackupOpen] = useState(false);
 
+  const themeMode: ThemeMode = store.themeMode ?? store.theme;
+
   // Sync Tailwind .dark class on <html>
   useEffect(() => {
     const root = document.documentElement;
@@ -108,32 +151,71 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
     saveProgressStore(store);
   }, [store]);
 
-  // Reconcile local calendar streak when tab becomes visible or window gains focus (00:00 reset)
+  // Listen to OS theme preference changes while themeMode === 'system'
   useEffect(() => {
-    const syncStreakOnReturn = () => {
+    if (themeMode !== 'system' || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const syncOsTheme = (prefersDark: boolean) => {
+      const nextTheme = resolveTheme('system', prefersDark);
+      setStore((prev) => {
+        if ((prev.themeMode ?? prev.theme) !== 'system' || prev.theme === nextTheme) {
+          return prev;
+        }
+        return { ...prev, theme: nextTheme };
+      });
+    };
+
+    syncOsTheme(mediaQuery.matches);
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      syncOsTheme(event.matches);
+    };
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+    return undefined;
+  }, [themeMode]);
+
+  // Reconcile local calendar streak & dailyGoal when tab becomes visible or window gains focus (00:00 reset)
+  useEffect(() => {
+    const syncCalendarOnReturn = () => {
       if (document.visibilityState === 'hidden') return;
       const todayKey = getLocalDateKey();
       setStore((prev) => {
         const nextStreak = reconcileStreakForToday(prev.streak, todayKey);
-        const cur = prev.streak;
-        if (
-          cur &&
-          cur.currentStreak === nextStreak.currentStreak &&
-          cur.longestStreak === nextStreak.longestStreak &&
-          cur.lastActiveDate === nextStreak.lastActiveDate &&
-          cur.freezesRemaining === nextStreak.freezesRemaining
-        ) {
+        const nextDailyGoal = reconcileDailyGoalForToday(prev.dailyGoal, todayKey);
+        const curStreak = prev.streak;
+        const curGoal = prev.dailyGoal;
+
+        const streakSame =
+          curStreak &&
+          curStreak.currentStreak === nextStreak.currentStreak &&
+          curStreak.longestStreak === nextStreak.longestStreak &&
+          curStreak.lastActiveDate === nextStreak.lastActiveDate &&
+          curStreak.freezesRemaining === nextStreak.freezesRemaining;
+        const goalSame =
+          curGoal &&
+          curGoal.dateKey === nextDailyGoal.dateKey &&
+          curGoal.completedToday === nextDailyGoal.completedToday &&
+          curGoal.targetSteps === nextDailyGoal.targetSteps;
+
+        if (streakSame && goalSame) {
           return prev;
         }
-        return { ...prev, streak: nextStreak };
+        return { ...prev, streak: nextStreak, dailyGoal: nextDailyGoal };
       });
     };
 
-    document.addEventListener('visibilitychange', syncStreakOnReturn);
-    window.addEventListener('focus', syncStreakOnReturn);
+    document.addEventListener('visibilitychange', syncCalendarOnReturn);
+    window.addEventListener('focus', syncCalendarOnReturn);
     return () => {
-      document.removeEventListener('visibilitychange', syncStreakOnReturn);
-      window.removeEventListener('focus', syncStreakOnReturn);
+      document.removeEventListener('visibilitychange', syncCalendarOnReturn);
+      window.removeEventListener('focus', syncCalendarOnReturn);
     };
   }, []);
 
@@ -166,10 +248,27 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
   const dismissToast = useCallback(() => setToast(null), []);
 
   const toggleTheme = useCallback(() => {
-    setStore((prev) => ({
-      ...prev,
-      theme: prev.theme === 'light' ? 'dark' : 'light',
-    }));
+    setStore((prev) => {
+      const nextTheme = prev.theme === 'light' ? 'dark' : 'light';
+      return {
+        ...prev,
+        theme: nextTheme,
+        themeMode: nextTheme,
+      };
+    });
+  }, []);
+
+  const cycleThemeMode = useCallback(() => {
+    setStore((prev) => {
+      const currentMode: ThemeMode = prev.themeMode ?? prev.theme;
+      const nextMode: ThemeMode =
+        currentMode === 'system' ? 'light' : currentMode === 'light' ? 'dark' : 'system';
+      return {
+        ...prev,
+        themeMode: nextMode,
+        theme: resolveTheme(nextMode, getSystemPrefersDark()),
+      };
+    });
   }, []);
 
   const markItemCompleted = useCallback(
@@ -177,9 +276,16 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
       itemCode: string,
       xp: number,
       options?: { isFirstTry?: boolean; usedQuickFill?: boolean }
-    ): CompletionAwardResult => {
+    ): MarkItemCompletedResult => {
       const todayKey = getLocalDateKey();
       const preview = applyItemCompletion(store.completedItems, itemCode, xp, options);
+      const previewStreak = recordDailyStreakActivity(store.streak, todayKey);
+      const previewBadges = evaluateUnlockedBadges({
+        completedItems: preview.nextCompletedItems,
+        streak: previewStreak,
+        chapterItemCodes: REST_API_CHAPTER_ITEM_CODES,
+        existingEarnedBadges: store.earnedBadges,
+      });
 
       setStore((prev) => {
         const applied = applyItemCompletion(prev.completedItems, itemCode, xp, options);
@@ -193,6 +299,13 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
           prev.trackRanks?.['rest-api'] ?? 0
         );
         const nextStreak = recordDailyStreakActivity(prev.streak, todayKey);
+        const nextDailyGoal = recordDailyGoalStep(prev.dailyGoal, todayKey);
+        const badgeResult = evaluateUnlockedBadges({
+          completedItems: applied.nextCompletedItems,
+          streak: nextStreak,
+          chapterItemCodes: REST_API_CHAPTER_ITEM_CODES,
+          existingEarnedBadges: prev.earnedBadges,
+        });
 
         return {
           ...prev,
@@ -202,12 +315,26 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
             'rest-api': rankInfo.tier,
           },
           streak: nextStreak,
+          dailyGoal: nextDailyGoal,
+          earnedBadges: badgeResult.earnedBadges,
         };
       });
 
-      return preview;
+      if (previewBadges.newlyUnlockedIds.length > 0) {
+        const firstTitle = getBadgeById(previewBadges.newlyUnlockedIds[0])?.title ?? 'Lencana baru';
+        const suffix =
+          previewBadges.newlyUnlockedIds.length > 1
+            ? ` (+${previewBadges.newlyUnlockedIds.length - 1} lainnya)`
+            : '';
+        showToast(`Lencana terbuka: ${firstTitle}${suffix}!`, 'success');
+      }
+
+      return {
+        ...preview,
+        newlyUnlockedBadgeIds: previewBadges.newlyUnlockedIds,
+      };
     },
-    [store.completedItems]
+    [store.completedItems, store.earnedBadges, store.streak, showToast]
   );
 
   const isItemCompleted = useCallback(
@@ -244,6 +371,34 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const saveOnboardingExperience = useCallback((experience: OnboardingExperience) => {
+    setStore((prev) => ({
+      ...prev,
+      onboarding: {
+        ...prev.onboarding,
+        experience,
+      },
+    }));
+  }, []);
+
+  const completeOnboardingIntro = useCallback(() => {
+    setStore((prev) => ({
+      ...prev,
+      onboarding: {
+        ...prev.onboarding,
+        introCompletedAt: prev.onboarding?.introCompletedAt ?? new Date().toISOString(),
+      },
+    }));
+  }, []);
+
+  const updateDailyGoalTarget = useCallback((targetSteps: DailyGoalTarget) => {
+    const todayKey = getLocalDateKey();
+    setStore((prev) => ({
+      ...prev,
+      dailyGoal: setDailyGoalTarget(prev.dailyGoal, targetSteps, todayKey),
+    }));
+  }, []);
+
   const resetVirtualState = useCallback(() => {
     setVirtualState(createInitialVirtualState());
     showToast('Data simulator dikembalikan ke kondisi awal.', 'info');
@@ -268,10 +423,12 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
   const resetAllProgress = useCallback(() => {
     const prevSnapshot = store;
     const fresh = createDefaultProgressStore();
-    fresh.theme = prevSnapshot.theme;
+    const preservedMode: ThemeMode = prevSnapshot.themeMode ?? prevSnapshot.theme;
+    fresh.themeMode = preservedMode;
+    fresh.theme = resolveTheme(preservedMode, getSystemPrefersDark());
     setStore(fresh);
     setVirtualState(createInitialVirtualState());
-    showToast('Progres lokal telah direset.', 'info', () => {
+    showToast('Progres lokalmu telah direset.', 'info', () => {
       setStore(prevSnapshot);
     });
   }, [store, showToast]);
@@ -303,6 +460,21 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
     [store.streak]
   );
 
+  const dailyGoal = useMemo(
+    () => store.dailyGoal ?? createDefaultDailyGoalState(),
+    [store.dailyGoal]
+  );
+
+  const earnedBadges = useMemo(
+    () => store.earnedBadges ?? {},
+    [store.earnedBadges]
+  );
+
+  const onboarding = useMemo(
+    () => store.onboarding ?? {},
+    [store.onboarding]
+  );
+
   return (
     <LabContext.Provider
       value={{
@@ -314,12 +486,20 @@ export function LabProvider({ children }: { children: React.ReactNode }) {
         completedCount,
         rank,
         streak,
+        dailyGoal,
+        earnedBadges,
+        onboarding,
+        themeMode,
         toggleTheme,
+        cycleThemeMode,
         markItemCompleted,
         isItemCompleted,
         updateVariables,
         recordHistory,
         savePlacement,
+        saveOnboardingExperience,
+        completeOnboardingIntro,
+        updateDailyGoalTarget,
         importBackup,
         resetAllProgress,
         toast,
@@ -343,3 +523,4 @@ export function useLab() {
   }
   return ctx;
 }
+

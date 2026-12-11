@@ -32,10 +32,12 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
   - Eksperimen bebas lintas skema (*UMKM POS*, *QRIS Payment*, *Logistics Resi*) plus simulator pengiriman webhook dan verifikasi `HMAC-SHA256` dengan proteksi *replay* 300 detik.
 - **Knowledge Hub & Blog Interaktif:**
   - 8 artikel pendamping berformat 3 kolom dengan tombol **"Coba Request Ini di Lab"** (tautan *deep-link* payload `lz-string`), *Quick Concept Check*, glosarium interaktif, umpan **RSS 2.0** (`/blog/rss.xml`) + **Sitemap XML** lengkap, dan integrasi **Giscus** (GitHub Discussions) lengkap dengan *fallback* rapi.
-- **Privasi, Progres, Pangkat & Streak Lokal (`massbim_lab_v3`):**
-  - Progres, XP skala `10/20/30` (+5 percobaan pertama, setengah XP untuk *Isi Contoh*), pangkat berbasis bab tuntas (**Pendatang**–**Arsitek**), *streak* harian lokal (maks 2 *Streak Freeze*), riwayat 25 request terakhir, dan variabel disimpan lokal di browser serta dapat diekspor/diimpor sebagai berkas cadangan JSON tervalidasi **Zod**.
-- **Dua Karakter Tema Adaptif:**
-  - **Daylight Studio** (mode terang) dan **Midnight Lab** (mode gelap): tema mengikuti pengaturan perangkat, dengan tombol pengganti, plus pencarian instan `Ctrl + K`.
+- **Dunia Kodepolis, Maskot Ping & Alur Mulai Ramah:**
+  - 8 bab memiliki kawasan suasana **Kodepolis** (*Gerbang Kodepolis* sampai *Puncak Observatorium*), pendamping vektor **Ping** dengan tagline *"Praktik dulu, paham kemudian"*, sapaan ramah *"kamu"*, simulator hero nyata berbasis `VirtualRouter`, serta alur pengguna baru (*Baru mulai dari nol* vs *Sudah pernah pakai API* dengan kuis kondisional 5 soal).
+- **Privasi, Progres, Pangkat, Target Harian & 10 Lencana (`massbim_lab_v3`):**
+  - Progres, XP skala `10/20/30` (+5 percobaan pertama, setengah XP untuk *Isi Contoh*), pangkat berbasis bab tuntas (**Pendatang**–**Arsitek**), *streak* harian lokal (maks 2 *Streak Freeze*), target harian opsional 3 tingkat (*Santai 1* / *Rutin 2* / *Fokus 3*), 10 lencana kemahiran & temuan, riwayat 25 request terakhir, dan variabel disimpan lokal di browser serta dapat diekspor/diimpor sebagai berkas cadangan JSON tervalidasi **Zod**.
+- **Tema Otomatis Perangkat & Pengalih 3 Mode:**
+  - **Daylight Studio** dan **Midnight Lab** otomatis mengikuti preferensi sistem (`prefers-color-scheme`) lewat skrip eksternal `/theme-init.js` patuh CSP, lengkap dengan pengalih 3 mode (`Sistem` / `Daylight` / `Midnight`) dan pencarian instan `Ctrl + K`.
 
 ---
 

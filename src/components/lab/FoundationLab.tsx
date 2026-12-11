@@ -421,7 +421,7 @@ export function FoundationLab({
       </div>
       {allMatched && (
         <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-          Mantap! Anda siap masuk ke Bab 2 untuk mengirim request nyata di Request Workbench.
+          Mantap! Kamu siap masuk ke Bab 2 untuk mengirim request nyata di Request Workbench.
         </p>
       )}
     </div>

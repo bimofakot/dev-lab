@@ -711,7 +711,7 @@ export function executeVirtualRequest(
           'APPOINTMENT_VALIDATION_ERROR',
           errors,
           undefined,
-          'Status 422 berarti server mengerti JSON Anda, tetapi aturan field (seperti format ISO 8601) gagal.'
+          'Status 422 berarti server mengerti JSON kamu, tetapi aturan field (seperti format ISO 8601) gagal.'
         ),
         nextState: state,
       };
@@ -894,7 +894,7 @@ export function executeVirtualRequest(
         response: problemResponse(
           401,
           'Access Token Kedaluwarsa',
-          'Token Anda sudah melewati masa berlaku. Tukar refresh_token di POST /v1/auth/refresh.',
+          'Token kamu sudah melewati masa berlaku. Tukar refresh_token di POST /v1/auth/refresh.',
           pathname,
           'TOKEN_EXPIRED',
           undefined,
@@ -1020,12 +1020,12 @@ export function executeVirtualRequest(
         response: problemResponse(
           403,
           'Akses Ditolak — Role Tidak Mencukupi (403)',
-          `Token Anda sah sebagai "${info.role}", tetapi endpoint ini khusus role "admin".`,
+          `Token kamu sah sebagai "${info.role}", tetapi endpoint ini khusus role "admin".`,
           pathname,
           'FORBIDDEN_INSUFFICIENT_ROLE',
           undefined,
           undefined,
-          'Perbedaan kunci: 401 = server tidak tahu siapa Anda; 403 = server tahu Anda, tetapi izin ditolak.'
+          'Perbedaan kunci: 401 = server tidak tahu siapa kamu; 403 = server tahu kamu, tetapi izin ditolak.'
         ),
         nextState: state,
       };

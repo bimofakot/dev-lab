@@ -24,7 +24,7 @@
     "body": "{\n  \"name\": \"Kopi Tubruk Sachet\",\n  \"price_idr\": 15000\n}"
   },
   "hints": [
-    "Konsep: Content-Type menyatakan format yang Anda kirim; Accept menyatakan format respons yang Anda harapkan.",
+    "Konsep: Content-Type menyatakan format yang kamu kirim; Accept menyatakan format respons yang kamu harapkan.",
     "Bagian yang dicek: Periksa tab Headers pada request POST /v2/products.",
     "Pola serupa: Ubah Content-Type dari text/plain menjadi application/json."
   ],

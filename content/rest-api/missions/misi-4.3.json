@@ -24,7 +24,7 @@
     "body": ""
   },
   "hints": [
-    "Konsep: Jika tidak ada token, server membalas 401. Jika token sah milik kasir dikirim, server tahu siapa Anda namun menolak izin (403).",
+    "Konsep: Jika tidak ada token, server membalas 401. Jika token sah milik kasir dikirim, server tahu siapa kamu namun menolak izin (403).",
     "Bagian yang dicek: Kirim header Authorization ke endpoint /v1/admin/audit-logs.",
     "Pola serupa: Isi header Authorization dengan Bearer ms_tok_kasir_active."
   ],
@@ -84,7 +84,7 @@
       ]
     }
   ],
-  "productionTakeaway": "Selalu pisahkan 401 (arahkan user ke halaman login) dan 403 (tampilkan pesan \"Anda tidak memiliki izin\") di UI.",
+  "productionTakeaway": "Selalu pisahkan 401 (arahkan user ke halaman login) dan 403 (tampilkan pesan \"Kamu tidak memiliki izin\") di UI.",
   "relatedBlogSlug": "panduan-bab-4-auth-dan-token",
   "glossaryTerms": ["bearer-token", "status-code"]
 }

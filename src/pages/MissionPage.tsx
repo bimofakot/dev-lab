@@ -14,7 +14,9 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
+import { getBadgeById } from '../data/badges';
 import { TRACK_REST_API_ITEMS, getItemBySlug } from '../data/curriculum';
+import { getKodepolisChapter } from '../data/kodepolis';
 import { useLab } from '../context/LabContext';
 import { gradeMission, nextKeyStep } from '../engine/grader';
 import {
@@ -106,25 +108,31 @@ export function MissionPage() {
         isFirstTry: failedAttempts === 0,
         usedQuickFill,
       });
+      const badgeSuffix =
+        award.newlyUnlockedBadgeIds.length > 0
+          ? ` · Lencana terbuka: ${award.newlyUnlockedBadgeIds
+              .map((id) => getBadgeById(id)?.title ?? id)
+              .join(', ')}`
+          : '';
       if (award.upgradedFromQuickFill && award.addedXp > 0) {
         showToast(
-          `Misi diulang tanpa Isi Contoh! +${award.addedXp} XP tambahan dicatat.`,
+          `Misi diulang tanpa Isi Contoh! +${award.addedXp} XP tambahan dicatat.${badgeSuffix}`,
           'success'
         );
       } else if (award.addedXp > 0 && award.firstTryBonus) {
         showToast(
-          `Misi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).`,
+          `Misi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).${badgeSuffix}`,
           'success'
         );
       } else if (award.addedXp > 0 && award.usedQuickFill) {
         showToast(
-          `Misi selesai dengan Isi Contoh (+${award.addedXp} XP — separuh XP). Kamu bisa Reset Misi lalu ulangi mandiri untuk melengkapi sisanya.`,
+          `Misi selesai dengan Isi Contoh (+${award.addedXp} XP — separuh XP). Kamu bisa Reset Misi lalu ulangi mandiri untuk melengkapi sisanya.${badgeSuffix}`,
           'success'
         );
       } else if (award.addedXp > 0) {
-        showToast(`Misi selesai! +${award.addedXp} XP tercatat.`, 'success');
+        showToast(`Misi selesai! +${award.addedXp} XP tercatat.${badgeSuffix}`, 'success');
       } else {
-        showToast('Misi selesai! Latihan ulang dicatat ke streak harianmu.', 'success');
+        showToast(`Misi selesai! Latihan ulang dicatat ke streak harianmu.${badgeSuffix}`, 'success');
       }
     } else {
       setFailedAttempts((c) => c + 1);
@@ -165,7 +173,11 @@ export function MissionPage() {
           </Link>
           <div className="min-w-0">
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-              Bab {item.chapterNumber} · {item.chapterTitle} · +{item.xp} XP
+              Bab {item.chapterNumber}
+              {getKodepolisChapter(item.chapterNumber)
+                ? ` (${getKodepolisChapter(item.chapterNumber)?.regionName})`
+                : ''}{' '}
+              · {item.chapterTitle} · +{item.xp} XP
             </p>
             <h1 className="truncate font-display text-lg font-bold text-slate-900 sm:text-xl dark:text-slate-100">
               {item.chapterNumber}.{item.orderInChapter} {item.title}
@@ -307,15 +319,24 @@ export function MissionPage() {
                   isFirstTry,
                   usedQuickFill: false,
                 });
+                const badgeSuffix =
+                  award.newlyUnlockedBadgeIds.length > 0
+                    ? ` · Lencana terbuka: ${award.newlyUnlockedBadgeIds
+                        .map((id) => getBadgeById(id)?.title ?? id)
+                        .join(', ')}`
+                    : '';
                 if (award.addedXp > 0 && award.firstTryBonus) {
                   showToast(
-                    `Fondasi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).`,
+                    `Fondasi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).${badgeSuffix}`,
                     'success'
                   );
                 } else if (award.addedXp > 0) {
-                  showToast(`Fondasi selesai! +${award.addedXp} XP tercatat.`, 'success');
+                  showToast(`Fondasi selesai! +${award.addedXp} XP tercatat.${badgeSuffix}`, 'success');
                 } else {
-                  showToast('Fondasi selesai! Latihan ulang dicatat ke streak harianmu.', 'success');
+                  showToast(
+                    `Fondasi selesai! Latihan ulang dicatat ke streak harianmu.${badgeSuffix}`,
+                    'success'
+                  );
                 }
               }}
             />
