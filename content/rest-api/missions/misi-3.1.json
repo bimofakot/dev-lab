@@ -10,7 +10,7 @@
   "title": "POST Membuat Resi Baru (201 Created)",
   "subtitle": "Mengirim JSON Body beserta header Content-Type yang wajib.",
   "durationMinutes": 5,
-  "xp": 65,
+  "xp": 20,
   "domainTag": "Logistik Nusantara",
   "scenario": "Gudang Bandung mengirim paket kopi ke Yogyakarta (berat 1200 gram) via kurir \"JNE Reguler\". Terbitkan resi baru lewat POST /v1/shipments dan pastikan header Content-Type: application/json terpasang.",
   "learningObjectives": [

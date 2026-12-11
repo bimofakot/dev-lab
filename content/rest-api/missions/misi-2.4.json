@@ -10,7 +10,7 @@
   "title": "Offset Pagination (Page & Limit)",
   "subtitle": "Membagi daftar panjang menjadi halaman bernomor dengan metadata total.",
   "durationMinutes": 4,
-  "xp": 55,
+  "xp": 10,
   "domainTag": "Dasbor Admin Gudang",
   "scenario": "Tabel inventaris di dasbor admin menampilkan 3 produk per halaman. Ambil halaman ke-2 dari /v1/products dengan limit 3.",
   "learningObjectives": [

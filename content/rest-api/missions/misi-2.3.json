@@ -10,7 +10,7 @@
   "title": "Query Filter & Sorting Bertingkat",
   "subtitle": "Menyaring produk kopi di Bandung dan mengurutkan dari harga termahal.",
   "durationMinutes": 5,
-  "xp": 60,
+  "xp": 10,
   "domainTag": "Marketplace Produk Lokal",
   "scenario": "Pelanggan ingin mencari kategori \"kopi\" yang dikirim dari \"bandung\" lalu diurutkan dari harga tertinggi ke terendah memakai konvensi tanda minus (-price).",
   "learningObjectives": [

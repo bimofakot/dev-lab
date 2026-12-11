@@ -10,7 +10,7 @@
   "title": "Capstone 1: Investigasi Checkout Jam Sibuk",
   "subtitle": "Memperbaiki endpoint versi lama, token kedaluwarsa, idempotency, dan tanggal ISO 8601 sekaligus.",
   "durationMinutes": 7,
-  "xp": 120,
+  "xp": 30,
   "domainTag": "Insiden Produksi E-Commerce",
   "scenario": "Saat promo Harbolnas, layanan checkout gagal total! Diagnosa berantai: (1) Endpoint lama /v1/capstone/checkout sudah pensiun (410) dan pindah ke /v2/capstone/checkout; (2) Token ms_tok_kasir_expired habis — tukar dulu di POST /v1/auth/refresh {\"refresh_token\":\"ms_ref_kasir_2026\"}; (3) Tambahkan Idempotency-Key; (4) Perbaiki amount_idr > 0 dan checkout_at ke ISO 8601 (+07:00).",
   "learningObjectives": [

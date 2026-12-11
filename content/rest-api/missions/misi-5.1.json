@@ -10,7 +10,7 @@
   "title": "Membaca Kontrak OpenAPI & Content Negotiation",
   "subtitle": "Mematuhi kontrak /v2/products agar tidak terkena error 415 atau 406.",
   "durationMinutes": 5,
-  "xp": 80,
+  "xp": 20,
   "domainTag": "Integrasi Mitra B2B",
   "scenario": "Request yang ada mengirim Content-Type: text/plain ke POST /v2/products sehingga ditolak 415 Unsupported Media Type. Sesuaikan header Content-Type & Accept serta payload sesuai aturan OpenAPI v2.",
   "learningObjectives": [

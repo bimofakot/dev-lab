@@ -10,7 +10,7 @@
   "title": "X-API-Key & Penggunaan Variabel {{api_key}}",
   "subtitle": "Mengautentikasi aplikasi klien saat mengakses API Cek Ongkir.",
   "durationMinutes": 5,
-  "xp": 75,
+  "xp": 20,
   "domainTag": "API Cek Ongkir Publik",
   "scenario": "Endpoint GET /v1/shipping/rates?origin=Bandung&destination=Surabaya menolak permintaan anonim dengan 401. Sertakan header X-API-Key menggunakan variabel {{api_key}} tanpa mengetik kunci secara mentah.",
   "learningObjectives": [

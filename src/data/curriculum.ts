@@ -35,7 +35,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'Client, Server, DNS & HTTPS/TLS',
     subtitle: 'Memahami perjalanan paket sebelum HTTP Request sampai ke backend.',
     durationMinutes: 3,
-    xp: 30,
+    xp: 10,
     domainTag: 'Kasir Warung Digital',
     scenario: 'Saat kasir menekan tombol "Cek Stok Kopi" di aplikasi HP, request tidak langsung melompat ke database. Browser/aplikasi mencari alamat IP lewat DNS, membuka saluran terenkripsi HTTPS/TLS, lalu mengirim pesan HTTP ke server API.',
     learningObjectives: [
@@ -60,7 +60,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'REST API & Desain Resource Naming',
     subtitle: 'Menghindari endpoint bergaya kata kerja seperti /buatOrder.',
     durationMinutes: 3,
-    xp: 30,
+    xp: 10,
     domainTag: 'Standar Industri (Google & Microsoft API Guide)',
     scenario: 'Dalam gaya arsitektur REST, URL mewakili kata benda (resource) seperti /v1/orders atau /v1/products, sedangkan aksinya diwakili oleh HTTP Method (GET, POST, PATCH, DELETE).',
     learningObjectives: [
@@ -85,7 +85,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'Anatomi URL & Larangan PII di Query',
     subtitle: 'Membedah Protocol, Path Param, Query Param, dan risiko kebocoran data sensitif.',
     durationMinutes: 4,
-    xp: 35,
+    xp: 10,
     domainTag: 'Keamanan URL',
     scenario: 'URL memiliki bagian terstruktur: protocol, domain, version, resource path, path parameter, dan query parameter. Data pribadi (PII) seperti NIK, password, atau API key dilarang keras ditaruh di Query URL karena tercatat di log server dan riwayat browser.',
     learningObjectives: [
@@ -110,7 +110,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'Amplop & Surat: Headers vs Body',
     subtitle: 'Menentukan kapan metadata masuk Header dan kapan data masuk Body.',
     durationMinutes: 3,
-    xp: 30,
+    xp: 10,
     domainTag: 'Anatomi Pesan HTTP',
     scenario: 'Bayangkan mengirim paket dokumen: HTTP Header adalah label di luar amplop (Authorization, Content-Type, X-Request-ID), sedangkan Body adalah isi surat di dalamnya (JSON pesanan).',
     learningObjectives: [
@@ -135,7 +135,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'Membaca JSON & Standar Tanggal ISO 8601',
     subtitle: 'Latihan kilat memperbaiki JSON rusak dan format waktu WIB (+07:00).',
     durationMinutes: 4,
-    xp: 40,
+    xp: 10,
     domainTag: 'Format Data Produksi',
     scenario: 'Sebagian besar error 400 dan 422 pada pemula berasal dari koma berlebih (trailing comma), tanda kutip tunggal di JSON, atau format tanggal lokal seperti "08-12-2026" alih-alih ISO 8601.',
     learningObjectives: [
@@ -160,7 +160,7 @@ const FOUNDATION_ITEMS: CurriculumItem[] = [
     title: 'Pola Status Code & Error Standar RFC 9457',
     subtitle: 'Memahami kelompok 2xx–5xx serta format application/problem+json.',
     durationMinutes: 4,
-    xp: 40,
+    xp: 10,
     domainTag: 'Error Handling Modern',
     scenario: 'Anda tidak perlu menghafal puluhan kode secara acak: 2xx berarti sukses, 3xx pengalihan/cache, 4xx kesalahan pengirim (klien), dan 5xx masalah di server. Standar modern RFC 9457 membungkus detail error secara seragam.',
     learningObjectives: [

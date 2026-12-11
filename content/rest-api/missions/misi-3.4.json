@@ -10,7 +10,7 @@
   "title": "DELETE Resource (204 No Content)",
   "subtitle": "Menghapus resi uji coba dan memahami status 204 tanpa body.",
   "durationMinutes": 4,
-  "xp": 60,
+  "xp": 20,
   "domainTag": "Logistik Nusantara",
   "scenario": "Pelanggan membatalkan pengiriman dengan resi JNE-BDG-88412 sebelum kurir menjemput. Hapus resi tersebut dengan method DELETE dan perhatikan respons 204 No Content.",
   "learningObjectives": [

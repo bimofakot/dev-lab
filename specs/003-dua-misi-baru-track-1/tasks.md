@@ -67,7 +67,7 @@ description: "Daftar tugas fitur 003: Dua Misi Baru Track 1 (Bab 3 & Bab 7 — 3
 - [x] T009 [US1..US3] Verifikasi teknis akhir:
   - Jalankan `npm run lint`, `npm run build`, dan `npm test` (pastikan seluruh 27 misi + unit tes lulus).
   - Uji sensitivitas cepat pada salah satu misi baru (`misi-3.6` atau `misi-7.4`): longgarkan sementara satu kondisi check agar terbukti tes jalan pintas terkait gagal, lalu kembalikan persis seperti semula dan jalankan ulang `npm test`.
-- [ ] T010 [Pemilik] Verifikasi preview AI Studio pada `/track/rest-api` (33 langkah, Bab 3 = 6 misi, Bab 7 = 4 misi), coba langsung `misi-3.6` dan `misi-7.4` (termasuk `waitingFor`, Reset Misi, dan tampilan tema terang/gelap), lalu saat siap 🚀 Push ke `main`, pastikan CI hijau, buat PR `main` → `production`, dan merge.
+- [x] T010 [Pemilik] Verifikasi preview AI Studio pada `/track/rest-api` (33 langkah, Bab 3 = 6 misi, Bab 7 = 4 misi), coba langsung `misi-3.6` dan `misi-7.4` (termasuk `waitingFor`, Reset Misi, dan tampilan tema terang/gelap), lalu saat siap 🚀 Push ke `main`, pastikan CI hijau, buat PR `main` → `production`, dan merge.
 
 **Checkpoint Phase 3**: Fitur 003 selesai; Track 1 genap 33 langkah dan `SC-001` s.d. `SC-004` terpenuhi.
 

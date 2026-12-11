@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Database, Moon, Search, Sun } from 'lucide-react';
+import { Database, Flame, Moon, Search, Sun } from 'lucide-react';
 import { useLab } from '../../context/LabContext';
-import { TOTAL_TRACK_XP, TRACK_REST_API_ITEMS } from '../../data/curriculum';
+import { TRACK_REST_API_ITEMS } from '../../data/curriculum';
 import { ToastBanner } from '../ui/Primitives';
 import { CommandPalette } from '../modals/CommandPalette';
 import { BackupModal } from '../modals/BackupModal';
@@ -14,6 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     totalXp,
     completedCount,
     rank,
+    streak,
     setSearchOpen,
     setBackupOpen,
     toast,
@@ -107,12 +108,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="hidden md:flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span className="font-medium text-slate-900 dark:text-slate-100">{rank.title}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono tabular-nums">
-              {totalXp}/{TOTAL_TRACK_XP} XP
-            </span>
+            <span className="font-mono tabular-nums">{totalXp} XP</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
               {completedCount}/{TRACK_REST_API_ITEMS.length} langkah selesai
+            </span>
+            <span aria-hidden="true">·</span>
+            <span
+              className="inline-flex items-center gap-1 font-mono tabular-nums"
+              title={`Streak harian: ${streak.currentStreak} hari · Sisa Streak Freeze: ${streak.freezesRemaining}/2`}
+            >
+              <Flame
+                className={`h-3.5 w-3.5 ${
+                  streak.currentStreak > 0
+                    ? 'text-amber-500 dark:text-amber-400'
+                    : 'text-slate-400 dark:text-slate-500'
+                }`}
+                aria-hidden="true"
+              />
+              <span>Streak {streak.currentStreak}h</span>
             </span>
           </div>
 

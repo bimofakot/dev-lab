@@ -24,6 +24,12 @@ Folder `catatan/` menyimpan arsip dan referensi internal proyek agar tetap teror
 - **2 Misi JSON Baru & Sinkronisasi Konten (33 Langkah):** Menambah `content/rest-api/missions/misi-3.6.json` (*Konflik State Bisnis `409 Conflict`*) dan `content/rest-api/missions/misi-7.4.json` (*Verifikasi Webhook, Anti-Replay & Idempotensi Event*), serta menyelaraskan `CHAPTER_SUMMARIES` (`curriculum.ts`), entri `conflict-409` (`glossary.ts`), tautan artikel (`blogPosts.ts`), dan dokumentasi (`README.md`, `catatan/serah-terima.md`). Track 1 kini genap **33 langkah** (6 fondasi + 27 misi JSON).
 - **Tes Otomatis:** Menambah `tests/virtual-router-003.test.ts` serta memperbarui `tests/fixtures/item-codes.json`, `tests/missions.data.test.ts`, dan `tests/missions.grading.test.ts` sehingga seluruh 27 misi (169 tes di 5 berkas tes) terverifikasi otomatis.
 
+## Ringkasan Fitur 004 — Progres, XP 10/20/30, Pangkat Kemajuan, Streak & Umpan RSS/Sitemap
+- **Sinkronisasi 33 Langkah di UI:** `TrackPage.tsx`, `LandingPage.tsx`, dan `ChangelogPage` (`SupportPages.tsx`) kini menampilkan jumlah dinamis **33 langkah** (`6 Fondasi + 27 Misi Praktik`) dan `{totalXp} XP` di `AppShell.tsx`.
+- **XP `10/20/30`, Bonus `+5` & *Isi Contoh*:** Normalisasi seluruh 33 langkah kurikulum ke skala `10/20/30` (`TOTAL_TRACK_XP = 610 XP`), pelacakan `isFirstTry` di `FoundationLab.tsx` & `MissionPage.tsx` (`+5 XP` percobaan pertama bersih), serta penalti setengah XP untuk *Isi Contoh* yang selisihnya dapat diklaim satu kali saat diulang mandiri tanpa bantuan (`src/utils/storage.ts`, `src/context/LabContext.tsx`). Skema `massbim_lab_v3` tetap kompatibel mundur untuk cadangan lama.
+- **Pangkat Kemajuan & Streak Harian Lokal:** Pangkat per materi (`Pendatang`–`Arsitek`) dihitung dari jumlah bab tuntas secara monotonik (`trackRanks`), dilengkapi *daily streak* berbasis kalender lokal `YYYY-MM-DD`, maksimal 2 *Streak Freeze*, dan sinkronisasi `visibilitychange`.
+- **Umpan RSS, Sitemap & Tes:** `public/blog/rss.xml` (8 `<item>` RFC 822 + `atom:link`), `public/sitemap.xml` (8 URL artikel), tag RSS alternate di `index.html`, serta tes unit & konsistensi baru (`tests/progress-and-rank.test.ts`, `tests/feeds-and-curriculum.test.ts`).
+
 ## Alur Kerja Sinkronisasi
 1. **GitHub (`bimofakot/dev-lab`)** menjadi *Single Source of Truth* untuk kode dan dokumen.
 2. **Alur Branch:** Kerja harian dan preview AI Studio berjalan di `main`; rilis ke produksi `lab.massbim.my.id` melalui PR dari `main` ke `production` setelah CI hijau.

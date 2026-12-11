@@ -2,13 +2,16 @@ import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Compass, ShieldCheck, Terminal } from 'lucide-react';
 import { useLab } from '../context/LabContext';
-import { CHAPTER_SUMMARIES, TOTAL_TRACK_XP, TRACK_REST_API_ITEMS, getItemsByChapter } from '../data/curriculum';
+import { CHAPTER_SUMMARIES, TRACK_REST_API_ITEMS, getItemsByChapter } from '../data/curriculum';
 import { BLOG_POSTS } from '../data/blogPosts';
 import { HeroFlowSimulator } from '../components/lab/HeroFlowSimulator';
 import { PlacementQuiz } from '../components/lab/PlacementQuiz';
 
 export function LandingPage() {
-  const { isItemCompleted, completedCount, totalXp, rank } = useLab();
+  const { isItemCompleted, completedCount, totalXp, rank, streak } = useLab();
+
+  const foundationCount = TRACK_REST_API_ITEMS.filter((i) => i.type === 'foundation').length;
+  const missionCount = TRACK_REST_API_ITEMS.filter((i) => i.type === 'mission').length;
 
   useEffect(() => {
     document.title = 'Massbim Dev Lab – Laboratorium Interaktif REST API & HTTP';
@@ -61,14 +64,14 @@ export function LandingPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Progres Lokal Anda · {rank.title}
+                        Progres Lokal Anda · {rank.title} · Streak {streak.currentStreak} hari
                       </p>
                       <p className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
                         Lanjut ke: Bab {nextIncompleteItem.chapterNumber} — {nextIncompleteItem.title}
                       </p>
                     </div>
                     <span className="font-mono text-xs font-semibold text-[#13529E] tabular-nums dark:text-[#22D3EE]">
-                      {totalXp}/{TOTAL_TRACK_XP} XP
+                      {totalXp} XP
                     </span>
                   </div>
                 </div>
@@ -76,9 +79,11 @@ export function LandingPage() {
                 <div className="grid grid-cols-3 gap-4 border-t border-slate-200 pt-5 text-xs dark:border-[#263042]">
                   <div>
                     <p className="font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-slate-100">
-                      8 Bab
+                      {CHAPTER_SUMMARIES.length} Bab
                     </p>
-                    <p className="text-slate-500 dark:text-slate-400">6 Fondasi + 25 Misi</p>
+                    <p className="text-slate-500 dark:text-slate-400">
+                      {foundationCount} Fondasi + {missionCount} Misi
+                    </p>
                   </div>
                   <div>
                     <p className="font-mono text-lg font-bold text-slate-900 tabular-nums dark:text-slate-100">

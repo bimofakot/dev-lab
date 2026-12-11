@@ -10,7 +10,7 @@
   "title": "HTTP Caching: ETag & If-None-Match (304)",
   "subtitle": "Menghemat bandwidth dan beban server dengan validasi cache bersyarat.",
   "durationMinutes": 5,
-  "xp": 90,
+  "xp": 30,
   "domainTag": "Optimasi Kinerja API",
   "scenario": "Panggil GET /v1/products/prod_01 untuk melihat nilai header ETag (\"prod-v1-a82c\"), lalu kirim ulang dengan header If-None-Match bernilai ETag tersebut hingga server membalas 304 Not Modified.",
   "learningObjectives": [

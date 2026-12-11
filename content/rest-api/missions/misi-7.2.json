@@ -10,7 +10,7 @@
   "title": "Rate Limiting (429 & Retry-After)",
   "subtitle": "Memicu batas kuota permintaan dan membaca header X-RateLimit-Remaining.",
   "durationMinutes": 5,
-  "xp": 90,
+  "xp": 30,
   "domainTag": "Proteksi Gateway",
   "scenario": "Endpoint GET /v1/payments membatasi maksimal 3 permintaan berturut-turut dalam jendela uji. Kirim request berkali-kali untuk mengamati X-RateLimit-Remaining turun hingga memicu status 429 Too Many Requests dan header Retry-After.",
   "learningObjectives": [

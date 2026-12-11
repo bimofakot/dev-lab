@@ -6,7 +6,7 @@ description: "Spesifikasi fitur 003: Dua Misi Baru Track 1 (Bab 3 & Bab 7) untuk
 
 **Feature Branch**: `main` (fitur `003-dua-misi-baru-track-1`)  
 **Created**: 2026-12-10  
-**Status**: Draft — siap ditinjau sebelum eksekusi  
+**Status**: Selesai  
 **Input**: Keputusan produk dan roadmap Rilis 1 (`constitution.md` v1.1.0, `catatan/serah-terima.md`, `README.md`): menggenapkan Track 1 REST API & HTTP Lab dari 31 langkah menjadi **33 langkah** dengan menambah 1 misi baru di **Bab 3** dan 1 misi baru di **Bab 7** berdasarkan standar resmi industri (RFC 9110, RFC 9457, Google API Design Guide, Stripe API Reliability & Standard Webhooks).
 
 ---

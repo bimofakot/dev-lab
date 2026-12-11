@@ -10,7 +10,7 @@
   "title": "Operasi Asinkron (202 Accepted + Polling)",
   "subtitle": "Menangani proses ekspor laporan berat ala Google API Design Guide.",
   "durationMinutes": 5,
-  "xp": 75,
+  "xp": 20,
   "domainTag": "Laporan Pajak UMKM",
   "scenario": "Mengekspor 200.000 baris transaksi ke CSV butuh waktu lama. Server tidak membiarkan koneksi HTTP timeout; ia membalas 202 Accepted beserta job_id dan status_url. Langkah 1: panggil POST /v1/orders/export, lalu Langkah 2: lakukan GET ke status_url (atau /v1/exports/{{job_id}}) dari respons 202 hingga status ready.",
   "learningObjectives": [

@@ -10,7 +10,7 @@
   "title": "Audit BOLA / IDOR (OWASP API1)",
   "subtitle": "Menguji apakah endpoint pesanan membocorkan data milik pengguna lain.",
   "durationMinutes": 5,
-  "xp": 90,
+  "xp": 20,
   "domainTag": "Keamanan Aplikasi Web",
   "scenario": "Anda login sebagai usr_bimo (pemilik ord_101). Uji endpoint rentan /v1/audit/bola-vulnerable/orders/ord_101 dengan mengganti ID menjadi ord_102 milik pengguna lain, lalu bandingkan dengan /v1/audit/bola-secure/orders/ord_102.",
   "learningObjectives": [

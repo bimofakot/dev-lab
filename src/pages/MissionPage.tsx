@@ -60,6 +60,7 @@ export function MissionPage() {
   const [workbenchResetCount, setWorkbenchResetCount] = useState(0);
   const [revealedHints, setRevealedHints] = useState(0);
   const [failedAttempts, setFailedAttempts] = useState(0);
+  const [usedQuickFill, setUsedQuickFill] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<'instruction' | 'editor' | 'result'>('instruction');
@@ -101,8 +102,30 @@ export function MissionPage() {
 
     const allPass = results.length > 0 && results.every((r) => r.pass);
     if (allPass) {
-      markItemCompleted(item.itemCode, item.xp);
-      showToast(`Misi selesai! +${item.xp} XP tercatat.`, 'success');
+      const award = markItemCompleted(item.itemCode, item.xp, {
+        isFirstTry: failedAttempts === 0,
+        usedQuickFill,
+      });
+      if (award.upgradedFromQuickFill && award.addedXp > 0) {
+        showToast(
+          `Misi diulang tanpa Isi Contoh! +${award.addedXp} XP tambahan dicatat.`,
+          'success'
+        );
+      } else if (award.addedXp > 0 && award.firstTryBonus) {
+        showToast(
+          `Misi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).`,
+          'success'
+        );
+      } else if (award.addedXp > 0 && award.usedQuickFill) {
+        showToast(
+          `Misi selesai dengan Isi Contoh (+${award.addedXp} XP — separuh XP). Kamu bisa Reset Misi lalu ulangi mandiri untuk melengkapi sisanya.`,
+          'success'
+        );
+      } else if (award.addedXp > 0) {
+        showToast(`Misi selesai! +${award.addedXp} XP tercatat.`, 'success');
+      } else {
+        showToast('Misi selesai! Latihan ulang dicatat ke streak harianmu.', 'success');
+      }
     } else {
       setFailedAttempts((c) => c + 1);
     }
@@ -115,6 +138,7 @@ export function MissionPage() {
     setAssertionResults([]);
     setVirtualState(createInitialVirtualState());
     setFailedAttempts(0);
+    setUsedQuickFill(false);
     setHasNewResponseDot(false);
     setWorkbenchResetCount((c) => c + 1);
     showToast('Misi direset ke kondisi awal.', 'info');
@@ -278,9 +302,21 @@ export function MissionPage() {
             <FoundationLab
               item={item}
               completed={completed}
-              onComplete={() => {
-                markItemCompleted(item.itemCode, item.xp);
-                showToast(`Fondasi selesai! +${item.xp} XP`, 'success');
+              onComplete={(isFirstTry) => {
+                const award = markItemCompleted(item.itemCode, item.xp, {
+                  isFirstTry,
+                  usedQuickFill: false,
+                });
+                if (award.addedXp > 0 && award.firstTryBonus) {
+                  showToast(
+                    `Fondasi selesai di percobaan pertama! +${award.addedXp} XP (termasuk bonus +5 XP).`,
+                    'success'
+                  );
+                } else if (award.addedXp > 0) {
+                  showToast(`Fondasi selesai! +${award.addedXp} XP tercatat.`, 'success');
+                } else {
+                  showToast('Fondasi selesai! Latihan ulang dicatat ke streak harianmu.', 'success');
+                }
               }}
             />
           </div>
@@ -366,30 +402,38 @@ export function MissionPage() {
                 {/* Tiered Help Guardrail */}
                 <div className="mt-5 border-t border-slate-200 pt-4 dark:border-[#263042]">
                   {item.helpTier === 'quick-fill' && keyStepInfo && (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        Bantuan Bab {item.chapterNumber} (Pemula):
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setRequest(keyStepInfo.step);
-                          showToast(
-                            keyStepInfo.totalSteps > 1
-                              ? `Contoh langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps} diisi ke Request Builder.`
-                              : 'Contoh konfigurasi diisi ke Request Builder.',
-                            'info'
-                          );
-                        }}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-[#13529E] hover:bg-blue-50 dark:border-[#263042] dark:text-[#22D3EE] dark:hover:bg-[#1B2230]"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>
-                          {keyStepInfo.totalSteps > 1
-                            ? `Isi Contoh (langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps})`
-                            : 'Isi Contoh (Quick-Fill)'}
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
+                          Bantuan Bab {item.chapterNumber} (Pemula):
                         </span>
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUsedQuickFill(true);
+                            setRequest(keyStepInfo.step);
+                            showToast(
+                              keyStepInfo.totalSteps > 1
+                                ? `Contoh langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps} diisi ke Request Builder (mode separuh XP).`
+                                : 'Contoh konfigurasi diisi ke Request Builder (mode separuh XP).',
+                              'info'
+                            );
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-[#13529E] hover:bg-blue-50 dark:border-[#263042] dark:text-[#22D3EE] dark:hover:bg-[#1B2230]"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>
+                            {keyStepInfo.totalSteps > 1
+                              ? `Isi Contoh (langkah ${keyStepInfo.stepNumber} dari ${keyStepInfo.totalSteps})`
+                              : 'Isi Contoh (Quick-Fill)'}
+                          </span>
+                        </button>
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        {usedQuickFill
+                          ? `Mode Isi Contoh aktif: misi ini bernilai setengah XP (+${Math.floor(item.xp / 2)} XP). Tekan Reset Misi bila kamu ingin mencoba mandiri untuk XP penuh.`
+                          : `Memakai Isi Contoh memberi separuh XP (+${Math.floor(item.xp / 2)} XP); kamu bisa mengulang mandiri satu kali nanti untuk melengkapi sisa +${item.xp - Math.floor(item.xp / 2)} XP.`}
+                      </p>
                     </div>
                   )}
 

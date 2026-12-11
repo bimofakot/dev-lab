@@ -10,7 +10,7 @@
   "title": "Validasi Input: 400 vs 422 (RFC 9457)",
   "subtitle": "Memperbaiki JSON dan tanggal ISO 8601 pada form reservasi klinik.",
   "durationMinutes": 5,
-  "xp": 70,
+  "xp": 20,
   "domainTag": "Antrean Klinik Puskesmas",
   "scenario": "Payload pendaftaran pasien awalnya memiliki sintaks rusak (400) dan tanggal non-standar \"12-12-2026\" (422). Perbaiki JSON dan ubah scheduled_at menjadi ISO 8601 lengkap (+07:00) hingga berhasil 201.",
   "learningObjectives": [

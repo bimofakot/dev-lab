@@ -1,10 +1,18 @@
 import { z } from 'zod';
-import type { ProgressStoreV3, RequestHistoryEntry } from '../types/lab';
+import type {
+  CompletedProgressRecord,
+  DailyStreakState,
+  ProgressStoreV3,
+  RequestHistoryEntry,
+  TrackRankInfo,
+} from '../types/lab';
 
 export const STORAGE_KEY = 'massbim_lab_v3';
 export const CURRICULUM_VERSION = '2.0.0';
+export const MAX_STREAK_FREEZES = 2;
 const MAX_HISTORY_ENTRIES = 25;
 const MAX_BODY_PREVIEW_BYTES = 25 * 1024;
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 export const DEPRECATED_ITEM_ALIASES: Record<string, string> = {
   'rest-api:foundation-01': 'rest-api:bab1-01',
@@ -14,6 +22,24 @@ export const DEPRECATED_ITEM_ALIASES: Record<string, string> = {
   'rest-api:mission-1.2': 'rest-api:misi-2.2',
   'rest-api:mission-6.3': 'rest-api:misi-8.1',
 };
+
+const DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const CompletedProgressRecordSchema = z.object({
+  xp: z.number().int().min(0).max(1000),
+  completedAt: z.string(),
+  usedQuickFill: z.boolean().optional(),
+  firstTryBonus: z.boolean().optional(),
+  baseXpAwarded: z.number().int().min(0).max(1000).optional(),
+});
+
+const DailyStreakSchema = z.object({
+  currentStreak: z.number().int().min(0),
+  longestStreak: z.number().int().min(0),
+  lastActiveDate: z.string().regex(DATE_KEY_REGEX).nullable(),
+  freezesRemaining: z.number().int().min(0).max(MAX_STREAK_FREEZES),
+  freezeUsedDates: z.array(z.string().regex(DATE_KEY_REGEX)).max(14).optional(),
+});
 
 const RequestHistoryEntrySchema = z.object({
   id: z.string(),
@@ -35,13 +61,7 @@ export const ProgressStoreV3Schema = z.object({
   schemaVersion: z.literal(3),
   curriculumVersion: z.string(),
   theme: z.enum(['light', 'dark']),
-  completedItems: z.record(
-    z.string(),
-    z.object({
-      xp: z.number().int().min(0).max(1000),
-      completedAt: z.string(),
-    })
-  ),
+  completedItems: z.record(z.string(), CompletedProgressRecordSchema),
   placementResult: z
     .object({
       score: z.number().int().min(0),
@@ -52,6 +72,8 @@ export const ProgressStoreV3Schema = z.object({
     .optional(),
   requestHistory: z.array(RequestHistoryEntrySchema).max(MAX_HISTORY_ENTRIES),
   variables: z.record(z.string(), z.string()),
+  trackRanks: z.record(z.string(), z.number().int().min(0).max(10)).optional(),
+  streak: DailyStreakSchema.optional(),
 });
 
 export const DEFAULT_VARIABLES: Record<string, string> = {
@@ -62,6 +84,16 @@ export const DEFAULT_VARIABLES: Record<string, string> = {
   job_id: '',
 };
 
+export function createDefaultStreakState(): DailyStreakState {
+  return {
+    currentStreak: 0,
+    longestStreak: 0,
+    lastActiveDate: null,
+    freezesRemaining: MAX_STREAK_FREEZES,
+    freezeUsedDates: [],
+  };
+}
+
 export function createDefaultProgressStore(): ProgressStoreV3 {
   return {
     schemaVersion: 3,
@@ -70,11 +102,49 @@ export function createDefaultProgressStore(): ProgressStoreV3 {
     completedItems: {},
     requestHistory: [],
     variables: { ...DEFAULT_VARIABLES },
+    trackRanks: { 'rest-api': 0 },
+    streak: createDefaultStreakState(),
   };
 }
 
 export function resolveItemKey(rawKey: string): string {
   return DEPRECATED_ITEM_ALIASES[rawKey] ?? rawKey;
+}
+
+function sanitizeStringRecord<T>(record: Record<string, T> | undefined): Record<string, T> {
+  const safe: Record<string, T> = {};
+  if (!record) return safe;
+  for (const [k, v] of Object.entries(record)) {
+    if (!UNSAFE_KEYS.has(k)) {
+      safe[k] = v;
+    }
+  }
+  return safe;
+}
+
+function normalizeStore(data: z.infer<typeof ProgressStoreV3Schema>): ProgressStoreV3 {
+  const normalizedItems: Record<string, CompletedProgressRecord> = {};
+  for (const [k, v] of Object.entries(data.completedItems)) {
+    if (UNSAFE_KEYS.has(k)) continue;
+    normalizedItems[resolveItemKey(k)] = v;
+  }
+
+  const safeVars = sanitizeStringRecord(data.variables);
+  const safeTrackRanks = sanitizeStringRecord(data.trackRanks);
+
+  return {
+    ...data,
+    completedItems: normalizedItems,
+    variables: { ...DEFAULT_VARIABLES, ...safeVars },
+    trackRanks: { 'rest-api': 0, ...safeTrackRanks },
+    streak: data.streak
+      ? {
+          ...createDefaultStreakState(),
+          ...data.streak,
+          longestStreak: Math.max(data.streak.longestStreak, data.streak.currentStreak),
+        }
+      : createDefaultStreakState(),
+  };
 }
 
 export function loadProgressStore(): ProgressStoreV3 {
@@ -87,10 +157,7 @@ export function loadProgressStore(): ProgressStoreV3 {
     if (raw) {
       const parsed = ProgressStoreV3Schema.safeParse(JSON.parse(raw));
       if (parsed.success) {
-        return {
-          ...parsed.data,
-          variables: { ...DEFAULT_VARIABLES, ...parsed.data.variables },
-        };
+        return normalizeStore(parsed.data);
       }
     }
 
@@ -106,9 +173,10 @@ export function loadProgressStore(): ProgressStoreV3 {
       if (legacy.theme === 'dark') migrated.theme = 'dark';
       if (legacy.completedItems && typeof legacy.completedItems === 'object') {
         for (const [k, v] of Object.entries(legacy.completedItems)) {
+          if (UNSAFE_KEYS.has(k)) continue;
           const normalizedKey = resolveItemKey(k.includes(':') ? k : `rest-api:${k}`);
           migrated.completedItems[normalizedKey] = {
-            xp: typeof v?.xp === 'number' ? v.xp : 50,
+            xp: typeof v?.xp === 'number' ? v.xp : 10,
             completedAt: typeof v?.completedAt === 'string' ? v.completedAt : new Date().toISOString(),
           };
         }
@@ -172,28 +240,306 @@ export function importProgressJson(raw: string):
         error: 'Struktur file cadangan tidak sesuai skema massbim_lab_v3.',
       };
     }
-    const normalizedItems: Record<string, { xp: number; completedAt: string }> = {};
-    for (const [k, v] of Object.entries(result.data.completedItems)) {
-      normalizedItems[resolveItemKey(k)] = v;
-    }
     return {
       ok: true,
-      store: {
-        ...result.data,
-        completedItems: normalizedItems,
-        variables: { ...DEFAULT_VARIABLES, ...result.data.variables },
-      },
+      store: normalizeStore(result.data),
     };
   } catch {
     return { ok: false, error: 'File JSON tidak dapat dibaca atau rusak.' };
   }
 }
 
-export function getLearnerRank(totalXp: number): { title: string; nextThreshold: number | null } {
-  if (totalXp >= 1600) return { title: 'Principal Architect', nextThreshold: null };
-  if (totalXp >= 1100) return { title: 'Reliability Engineer', nextThreshold: 1600 };
-  if (totalXp >= 700) return { title: 'Security Specialist', nextThreshold: 1100 };
-  if (totalXp >= 350) return { title: 'API Builder', nextThreshold: 700 };
-  if (totalXp >= 120) return { title: 'HTTP Navigator', nextThreshold: 350 };
-  return { title: 'Novice Explorer', nextThreshold: 120 };
+// ==================== XP (10/20/30, BONUS +5, ISI CONTOH) ====================
+
+export interface AwardXpCalculation {
+  xp: number;
+  firstTryBonus: boolean;
+  usedQuickFill: boolean;
+  baseXpAwarded: number;
 }
+
+export function calculateAwardedXp({
+  baseXp,
+  isFirstTry,
+  usedQuickFill,
+}: {
+  baseXp: number;
+  isFirstTry: boolean;
+  usedQuickFill: boolean;
+}): AwardXpCalculation {
+  const safeBase = Math.max(0, Math.round(baseXp));
+  if (usedQuickFill) {
+    return {
+      xp: Math.floor(safeBase / 2),
+      firstTryBonus: false,
+      usedQuickFill: true,
+      baseXpAwarded: safeBase,
+    };
+  }
+  if (isFirstTry) {
+    return {
+      xp: safeBase + 5,
+      firstTryBonus: true,
+      usedQuickFill: false,
+      baseXpAwarded: safeBase,
+    };
+  }
+  return {
+    xp: safeBase,
+    firstTryBonus: false,
+    usedQuickFill: false,
+    baseXpAwarded: safeBase,
+  };
+}
+
+export interface CompletionAwardResult {
+  nextCompletedItems: Record<string, CompletedProgressRecord>;
+  addedXp: number;
+  awardedXp: number;
+  upgradedFromQuickFill: boolean;
+  firstTryBonus: boolean;
+  usedQuickFill: boolean;
+  alreadyCompleted: boolean;
+}
+
+export function applyItemCompletion(
+  completedItems: Record<string, CompletedProgressRecord>,
+  rawItemCode: string,
+  baseXp: number,
+  options?: {
+    isFirstTry?: boolean;
+    usedQuickFill?: boolean;
+    completedAt?: string;
+  }
+): CompletionAwardResult {
+  const prefixed = rawItemCode.includes(':') ? rawItemCode : `rest-api:${rawItemCode}`;
+  const key = resolveItemKey(prefixed);
+  const isFirstTry = options?.isFirstTry ?? false;
+  const usedQuickFill = options?.usedQuickFill ?? false;
+  const completedAt = options?.completedAt ?? new Date().toISOString();
+  const existing = completedItems[key];
+
+  if (!existing) {
+    const calc = calculateAwardedXp({ baseXp, isFirstTry, usedQuickFill });
+    return {
+      nextCompletedItems: {
+        ...completedItems,
+        [key]: {
+          xp: calc.xp,
+          completedAt,
+          usedQuickFill: calc.usedQuickFill,
+          firstTryBonus: calc.firstTryBonus,
+          baseXpAwarded: calc.baseXpAwarded,
+        },
+      },
+      addedXp: calc.xp,
+      awardedXp: calc.xp,
+      upgradedFromQuickFill: false,
+      firstTryBonus: calc.firstTryBonus,
+      usedQuickFill: calc.usedQuickFill,
+      alreadyCompleted: false,
+    };
+  }
+
+  // Upgrade satu kali bila sebelumnya memakai Isi Contoh dan kini diulang mandiri
+  if (existing.usedQuickFill === true && !usedQuickFill) {
+    const targetFullBase = Math.max(existing.xp, Math.max(0, Math.round(baseXp)));
+    const addedXp = Math.max(0, targetFullBase - existing.xp);
+    return {
+      nextCompletedItems: {
+        ...completedItems,
+        [key]: {
+          ...existing,
+          xp: targetFullBase,
+          completedAt,
+          usedQuickFill: false,
+          firstTryBonus: existing.firstTryBonus ?? false,
+          baseXpAwarded: Math.max(existing.baseXpAwarded ?? 0, Math.max(0, Math.round(baseXp))),
+        },
+      },
+      addedXp,
+      awardedXp: targetFullBase,
+      upgradedFromQuickFill: true,
+      firstTryBonus: false,
+      usedQuickFill: false,
+      alreadyCompleted: true,
+    };
+  }
+
+  return {
+    nextCompletedItems: completedItems,
+    addedXp: 0,
+    awardedXp: existing.xp,
+    upgradedFromQuickFill: false,
+    firstTryBonus: false,
+    usedQuickFill,
+    alreadyCompleted: true,
+  };
+}
+
+// ==================== PANGKAT KEMAJUAN PER MATERI ====================
+
+export const TRACK_RANK_TIERS = [
+  { tier: 0, title: 'Pendatang', minCompletedChapters: 0 },
+  { tier: 1, title: 'Penjelajah', minCompletedChapters: 1 },
+  { tier: 2, title: 'Perakit', minCompletedChapters: 3 },
+  { tier: 3, title: 'Penguji', minCompletedChapters: 5 },
+  { tier: 4, title: 'Penjaga', minCompletedChapters: 7 },
+  { tier: 5, title: 'Arsitek', minCompletedChapters: 8 },
+] as const;
+
+export function countCompletedChapters(
+  completedItems: Record<string, CompletedProgressRecord>,
+  chapterItemCodes: string[][]
+): number {
+  let completedChapters = 0;
+  for (const itemCodes of chapterItemCodes) {
+    if (itemCodes.length === 0) continue;
+    const allDone = itemCodes.every((code) => {
+      const key = resolveItemKey(code.includes(':') ? code : `rest-api:${code}`);
+      return Boolean(completedItems[key]);
+    });
+    if (allDone) completedChapters += 1;
+  }
+  return completedChapters;
+}
+
+export function getTrackRank(
+  completedChapters: number,
+  totalChapters = 8,
+  storedHighestTier = 0
+): TrackRankInfo {
+  let computedTier = 0;
+  for (const rankDef of TRACK_RANK_TIERS) {
+    const threshold =
+      rankDef.tier === TRACK_RANK_TIERS.length - 1
+        ? Math.max(rankDef.minCompletedChapters, totalChapters)
+        : rankDef.minCompletedChapters;
+    if (completedChapters >= threshold) {
+      computedTier = rankDef.tier;
+    }
+  }
+
+  const maxTier = TRACK_RANK_TIERS.length - 1;
+  const effectiveTier = Math.max(0, Math.min(maxTier, Math.max(storedHighestTier, computedTier)));
+  const current = TRACK_RANK_TIERS[effectiveTier];
+  const next = TRACK_RANK_TIERS[effectiveTier + 1] ?? null;
+
+  return {
+    tier: current.tier,
+    title: current.title,
+    nextTitle: next ? next.title : null,
+    completedChapters,
+    totalChapters,
+  };
+}
+
+// ==================== STREAK HARIAN LOKAL & STREAK FREEZE ====================
+
+export function getLocalDateKey(date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseDateKeyToUtcDays(dateKey: string): number | null {
+  if (!DATE_KEY_REGEX.test(dateKey)) return null;
+  const [y, m, d] = dateKey.split('-').map(Number);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
+export function shiftLocalDateKey(dateKey: string, deltaDays: number): string {
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const utcDate = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  const year = utcDate.getUTCFullYear();
+  const month = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(utcDate.getUTCDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function diffLocalDays(fromKey: string, toKey: string): number {
+  const fromDays = parseDateKeyToUtcDays(fromKey);
+  const toDays = parseDateKeyToUtcDays(toKey);
+  if (fromDays === null || toDays === null) return 0;
+  return toDays - fromDays;
+}
+
+export function reconcileStreakForToday(
+  streakInput?: Partial<DailyStreakState>,
+  todayKey = getLocalDateKey()
+): DailyStreakState {
+  const base = createDefaultStreakState();
+  const current: DailyStreakState = {
+    ...base,
+    ...streakInput,
+    freezeUsedDates: [...(streakInput?.freezeUsedDates ?? [])],
+  };
+  current.longestStreak = Math.max(current.longestStreak, current.currentStreak);
+
+  if (!current.lastActiveDate) {
+    return current;
+  }
+
+  const diff = diffLocalDays(current.lastActiveDate, todayKey);
+  if (diff <= 1) {
+    return current;
+  }
+
+  if (current.currentStreak === 0) {
+    return current;
+  }
+
+  const missedDays = diff - 1;
+  if (missedDays <= current.freezesRemaining) {
+    const newUsedDates: string[] = [];
+    for (let offset = 1; offset <= missedDays; offset += 1) {
+      newUsedDates.push(shiftLocalDateKey(current.lastActiveDate, offset));
+    }
+    const mergedUsedDates = [...(current.freezeUsedDates ?? []), ...newUsedDates].slice(-14);
+    return {
+      currentStreak: current.currentStreak,
+      longestStreak: current.longestStreak,
+      // Jembatani sampai kemarin agar rekonsiliasi ulang di hari ini tidak memotong freeze lagi
+      lastActiveDate: shiftLocalDateKey(todayKey, -1),
+      freezesRemaining: current.freezesRemaining - missedDays,
+      freezeUsedDates: mergedUsedDates,
+    };
+  }
+
+  return {
+    currentStreak: 0,
+    longestStreak: current.longestStreak,
+    lastActiveDate: null,
+    freezesRemaining: current.freezesRemaining,
+    freezeUsedDates: current.freezeUsedDates,
+  };
+}
+
+export function recordDailyStreakActivity(
+  streakInput?: Partial<DailyStreakState>,
+  todayKey = getLocalDateKey()
+): DailyStreakState {
+  const reconciled = reconcileStreakForToday(streakInput, todayKey);
+
+  if (reconciled.lastActiveDate === todayKey) {
+    return reconciled;
+  }
+
+  const isConsecutive =
+    reconciled.lastActiveDate !== null &&
+    diffLocalDays(reconciled.lastActiveDate, todayKey) === 1 &&
+    reconciled.currentStreak > 0;
+
+  const nextStreak = isConsecutive ? reconciled.currentStreak + 1 : 1;
+  const bonusFreeze = nextStreak > 0 && nextStreak % 7 === 0 ? 1 : 0;
+
+  return {
+    currentStreak: nextStreak,
+    longestStreak: Math.max(reconciled.longestStreak, nextStreak),
+    lastActiveDate: todayKey,
+    freezesRemaining: Math.min(MAX_STREAK_FREEZES, reconciled.freezesRemaining + bonusFreeze),
+    freezeUsedDates: reconciled.freezeUsedDates ?? [],
+  };
+}
+

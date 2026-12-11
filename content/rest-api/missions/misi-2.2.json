@@ -10,7 +10,7 @@
   "title": "Path Parameter & Menangani 404 Not Found",
   "subtitle": "Membidik satu resource produk spesifik lewat jalur URL dan memahami respons 404.",
   "durationMinutes": 4,
-  "xp": 50,
+  "xp": 10,
   "domainTag": "Katalog Produk UMKM",
   "scenario": "Untuk membuka halaman detail \"Kopi Arabika Gayo\", klien memanggil Path Parameter /v1/products/prod_01. Pertama, uji terlebih dahulu bagaimana server merespons bila ID tidak ditemukan, atau langsung tembak ID prod_01 yang sah.",
   "learningObjectives": [

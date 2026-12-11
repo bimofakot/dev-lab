@@ -10,7 +10,7 @@
   "title": "API Versioning & Sunset 410 Gone",
   "subtitle": "Membaca header Deprecation/Link saat endpoint lama dipensiunkan.",
   "durationMinutes": 5,
-  "xp": 80,
+  "xp": 20,
   "domainTag": "Migrasi API Produksi",
   "scenario": "Aplikasi kasir lama masih memanggil GET /v1/legacy/menus yang baru saja dipensiunkan. Kirim request ke endpoint lama tersebut untuk membaca petunjuk header Link/Deprecation, lalu migrasikan ke endpoint penggantinya.",
   "learningObjectives": [

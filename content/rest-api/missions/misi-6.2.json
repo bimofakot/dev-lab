@@ -10,7 +10,7 @@
   "title": "Audit Broken Function Auth (OWASP API5)",
   "subtitle": "Memastikan rute administratif tetap terkunci terhadap token non-admin.",
   "durationMinutes": 5,
-  "xp": 90,
+  "xp": 20,
   "domainTag": "Audit Hak Akses Admin",
   "scenario": "Sebuah bug sering muncul ketika developer hanya menyembunyikan tombol Admin di UI frontend tanpa mengunci endpoint backend-nya. Uji GET /v1/admin/audit-logs terlebih dahulu memakai token kasir, lalu verifikasi menggunakan token admin (ms_tok_admin_active).",
   "learningObjectives": [

@@ -10,7 +10,7 @@
   "title": "401 Unauthorized vs 403 Forbidden (RBAC)",
   "subtitle": "Membedakan kegagalan identitas dengan penolakan hak akses peran.",
   "durationMinutes": 5,
-  "xp": 80,
+  "xp": 20,
   "domainTag": "Kontrol Akses Peran",
   "scenario": "Endpoint /v1/admin/audit-logs khusus untuk Admin. Uji akses memakai token Kasir (ms_tok_kasir_active) untuk mengamati 403 Forbidden, lalu pahami mengapa 403 berbeda dengan 401.",
   "learningObjectives": [

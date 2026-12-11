@@ -10,7 +10,7 @@
   "title": "Idempotency-Key & Perlindungan Transaksi Ganda",
   "subtitle": "Mengirim pembayaran QRIS dengan Idempotency-Key dan menguji replay aman.",
   "durationMinutes": 6,
-  "xp": 100,
+  "xp": 30,
   "domainTag": "Fintech QRIS & VA",
   "scenario": "Koneksi kasir sering putus saat mengirim POST /v1/payments. Sertakan header Idempotency-Key unik (misal \"qris-ord-101-uuid\"), kirim 1x (201 Created), lalu kirim ulang persis sama untuk melihat X-Idempotency-Replayed: true tanpa transaksi ganda! (Anda juga dapat menguji Webhook Simulator di halaman /sandbox).",
   "learningObjectives": [

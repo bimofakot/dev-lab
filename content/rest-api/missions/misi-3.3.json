@@ -10,7 +10,7 @@
   "title": "PATCH (Sebagian) vs PUT (Ganti Utuh)",
   "subtitle": "Memperbarui stok dan harga satu produk secara aman tanpa menimpa field lain.",
   "durationMinutes": 5,
-  "xp": 65,
+  "xp": 20,
   "domainTag": "Inventaris UMKM",
   "scenario": "Jika Anda mengirim PUT hanya berisi {\"price\": 75000}, server akan menolak (422) karena PUT menuntut seluruh field resource. Gunakan PATCH ke /v1/products/prod_01 untuk mengubah price saja menjadi 75000.",
   "learningObjectives": [

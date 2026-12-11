@@ -260,6 +260,25 @@ export interface RequestHistoryEntry {
 export interface CompletedProgressRecord {
   xp: number;
   completedAt: string;
+  usedQuickFill?: boolean;
+  firstTryBonus?: boolean;
+  baseXpAwarded?: number;
+}
+
+export interface DailyStreakState {
+  currentStreak: number;
+  longestStreak: number;
+  lastActiveDate: string | null;
+  freezesRemaining: number;
+  freezeUsedDates?: string[];
+}
+
+export interface TrackRankInfo {
+  tier: number;
+  title: string;
+  nextTitle: string | null;
+  completedChapters: number;
+  totalChapters: number;
 }
 
 export interface ProgressStoreV3 {
@@ -275,6 +294,8 @@ export interface ProgressStoreV3 {
   };
   requestHistory: RequestHistoryEntry[];
   variables: Record<string, string>;
+  trackRanks?: Record<string, number>;
+  streak?: DailyStreakState;
 }
 
 export type SandboxSchemaId = 'umkm-pos' | 'qris-payment' | 'logistics-resi';

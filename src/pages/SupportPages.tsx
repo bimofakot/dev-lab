@@ -32,7 +32,7 @@ export function ChangelogPage() {
           </div>
           <ul className="mt-4 space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             <li>
-              <strong>Kurikulum Track 1 (8 Bab · 31 Langkah):</strong> 6 Fondasi Visual + Micro-Drill pada Bab 1 dan 25 Misi Praktik berjenjang dari GET dasar hingga Capstone Incident Debugging.
+              <strong>Kurikulum Track 1 (8 Bab · 33 Langkah):</strong> 6 Fondasi Visual + Micro-Drill pada Bab 1 dan 27 Misi Praktik berjenjang dari GET dasar hingga Capstone Incident Debugging.
             </li>
             <li>
               <strong>Request Workbench &amp; Virtual Router Stateful:</strong> Mendukung 6 HTTP Method, interpolasi variabel <code className="font-mono">{`{{base_url}}`}</code>, generator kode 4 bahasa (cURL, fetch, Axios, Python), dan format error standar RFC 9457.
@@ -44,7 +44,7 @@ export function ChangelogPage() {
               <strong>Blog Pendamping &amp; Pencarian Global:</strong> 8 artikel Bahasa Indonesia dengan tombol <em>Coba Request Ini di Lab</em>, cek konsep cepat, dan pencarian instan <code className="font-mono">Ctrl + K</code>.
             </li>
             <li>
-              <strong>Penyimpanan Lokal &amp; Cadangan JSON:</strong> Skema progres <code className="font-mono">massbim_lab_v3</code> dengan validasi Zod dan ekspor/impor JSON tanpa login.
+              <strong>Progres Lokal, XP, Pangkat &amp; Streak:</strong> Skema <code className="font-mono">massbim_lab_v3</code> dengan validasi Zod, skala XP 10/20/30 (+5 percobaan pertama), pangkat berbasis bab tuntas (<code className="font-mono">Pendatang</code>–<code className="font-mono">Arsitek</code>), serta streak harian lokal dengan 2 <em>Streak Freeze</em>.
             </li>
           </ul>
         </section>

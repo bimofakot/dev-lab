@@ -10,7 +10,7 @@
   "title": "GET Katalog & Hemat Payload dengan Field Mask",
   "subtitle": "Mengambil daftar produk UMKM lalu menyaring kolom tertentu lewat ?fields=.",
   "durationMinutes": 4,
-  "xp": 50,
+  "xp": 10,
   "domainTag": "Warung Kopi Nusantara (UMKM POS)",
   "scenario": "Aplikasi kasir mobile di daerah berjaringan lambat hanya membutuhkan id, name, dan price dari daftar produk agar ukuran respons ringan.",
   "learningObjectives": [

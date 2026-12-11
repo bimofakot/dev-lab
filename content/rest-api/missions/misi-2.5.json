@@ -10,7 +10,7 @@
   "title": "Cursor Pagination ala Stripe (starting_after)",
   "subtitle": "Menghindari data ganda pada daftar transaksi sibuk menggunakan penanda cursor.",
   "durationMinutes": 5,
-  "xp": 65,
+  "xp": 10,
   "domainTag": "Pola Stripe API",
   "scenario": "Pada aplikasi mobile dengan infinite scroll, page=2 bisa menggeser data saat item baru masuk. Gunakan parameter starting_after=prod_03 dan limit=3 untuk mengambil potongan berikutnya secara stabil.",
   "learningObjectives": [

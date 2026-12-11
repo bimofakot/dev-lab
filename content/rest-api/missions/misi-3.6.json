@@ -10,7 +10,7 @@
   "title": "Konflik State Bisnis (409 Conflict)",
   "subtitle": "Membedakan penolakan konflik state RFC 9110 (409) dari validasi input (422).",
   "durationMinutes": 5,
-  "xp": 75,
+  "xp": 20,
   "domainTag": "Kasir Warung Digital",
   "scenario": "Pelanggan ingin membatalkan pesanan. Request awal mencoba membatalkan ord_101, tetapi ord_101 sudah dibayar (paid) sehingga server menolak dengan 409 Conflict (ORDER_ALREADY_PAID). Langkah 1: kirim request awal ke /v1/orders/ord_101/cancel untuk mengamati 409 Conflict. Langkah 2: batalkan pesanan ord_102 yang masih berstatus pending lewat POST /v1/orders/ord_102/cancel hingga sukses 200 OK.",
   "learningObjectives": [

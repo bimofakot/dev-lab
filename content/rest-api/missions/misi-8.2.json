@@ -10,7 +10,7 @@
   "title": "Capstone 2: Verifikasi Listener Webhook QRIS",
   "subtitle": "Memastikan callback pembayaran lolos validasi HMAC signature dan anti-replay timestamp.",
   "durationMinutes": 6,
-  "xp": 120,
+  "xp": 30,
   "domainTag": "Integrasi Payment Gateway",
   "scenario": "Setelah checkout sukses, payment gateway mengirim event qris.settlement ke POST /v2/capstone/webhooks/verify. Perbaiki header keamanan X-Signature-256 (format sha256=...) dan X-Webhook-Timestamp (unix epoch detik) hingga listener memverifikasi event secara idempoten (200 OK).",
   "learningObjectives": [

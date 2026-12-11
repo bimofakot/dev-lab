@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Circle, Terminal } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Flame, Terminal } from 'lucide-react';
 import { useLab } from '../context/LabContext';
-import { CHAPTER_SUMMARIES, TOTAL_TRACK_XP, TRACK_REST_API_ITEMS, getItemsByChapter } from '../data/curriculum';
+import { CHAPTER_SUMMARIES, TRACK_REST_API_ITEMS, getItemsByChapter } from '../data/curriculum';
 
 type FilterMode = 'all' | 'foundation' | 'mission' | 'pending';
 
 export function TrackPage() {
-  const { isItemCompleted, totalXp, completedCount, rank, setBackupOpen } = useLab();
+  const { isItemCompleted, totalXp, completedCount, rank, streak, setBackupOpen } = useLab();
   const [filter, setFilter] = useState<FilterMode>('all');
+
+  const foundationCount = TRACK_REST_API_ITEMS.filter((i) => i.type === 'foundation').length;
+  const missionCount = TRACK_REST_API_ITEMS.filter((i) => i.type === 'mission').length;
 
   useEffect(() => {
     document.title = 'Track 1: REST API & HTTP Lab – Massbim Dev Lab';
@@ -27,7 +30,7 @@ export function TrackPage() {
               REST API &amp; HTTP Engineering Lab
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              8 Bab progresif (6 Fondasi Visual + 25 Misi Praktik) dengan studi kasus UMKM POS, QRIS/VA, logistik, dan standar Stripe/Google/OWASP.
+              {CHAPTER_SUMMARIES.length} Bab progresif ({foundationCount} Fondasi Visual + {missionCount} Misi Praktik) dengan studi kasus UMKM POS, QRIS/VA, logistik, dan standar Stripe/Google/OWASP.
             </p>
           </div>
 
@@ -53,11 +56,31 @@ export function TrackPage() {
         <div className="mt-6 border-t border-slate-200 pt-5 dark:border-[#263042]">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-200">
-              Pangkat: <strong className="text-[#13529E] dark:text-[#22D3EE]">{rank.title}</strong>
+              Pangkat: <strong className="text-[#13529E] dark:text-[#22D3EE]">{rank.title}</strong>{' '}
+              <span className="font-normal text-slate-500 dark:text-slate-400">
+                ({rank.completedChapters}/{rank.totalChapters} bab tuntas
+                {rank.nextTitle ? ` · berikutnya: ${rank.nextTitle}` : ''})
+              </span>
             </span>
-            <span className="font-mono text-slate-600 tabular-nums dark:text-slate-300">
-              {completedCount}/{TRACK_REST_API_ITEMS.length} langkah · {totalXp}/{TOTAL_TRACK_XP} XP
-            </span>
+            <div className="flex flex-wrap items-center gap-3 font-mono text-slate-600 tabular-nums dark:text-slate-300">
+              <span className="inline-flex items-center gap-1">
+                <Flame
+                  className={`h-3.5 w-3.5 ${
+                    streak.currentStreak > 0
+                      ? 'text-amber-500 dark:text-amber-400'
+                      : 'text-slate-400 dark:text-slate-500'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>
+                  Streak {streak.currentStreak} hari ({streak.freezesRemaining}/2 Freeze)
+                </span>
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                {completedCount}/{TRACK_REST_API_ITEMS.length} langkah · {totalXp} XP
+              </span>
+            </div>
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#0B0E14]">
             <div
@@ -71,9 +94,9 @@ export function TrackPage() {
           <div className="mt-5 flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'all', label: 'Semua (31)' },
-                { id: 'foundation', label: 'Fondasi Bab 1 (6)' },
-                { id: 'mission', label: 'Misi Praktik (25)' },
+                { id: 'all', label: `Semua (${TRACK_REST_API_ITEMS.length})` },
+                { id: 'foundation', label: `Fondasi Bab 1 (${foundationCount})` },
+                { id: 'mission', label: `Misi Praktik (${missionCount})` },
                 { id: 'pending', label: 'Belum Selesai' },
               ] as Array<{ id: FilterMode; label: string }>
             ).map((tab) => (

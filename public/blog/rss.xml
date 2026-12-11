@@ -1,9 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Massbim Dev Lab — Blog Teknis &amp; Panduan API</title>
     <link>https://lab.massbim.my.id/blog</link>
     <description>Panduan interaktif REST API, HTTP, keamanan OWASP, dan pola keandalan produksi dalam Bahasa Indonesia.</description>
     <language>id</language>
+    <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0700</lastBuildDate>
+    <atom:link href="https://lab.massbim.my.id/blog/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Playbook Investigasi Insiden API: Membaca Jejak 410, 401, 422 hingga Webhook</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-8-capstone-debugging</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-8-capstone-debugging</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0700</pubDate>
+      <description>Langkah sistematis mendiagnosis kerusakan API multi-lapisan saat puncak trafik promo tanpa panik.</description>
+    </item>
+    <item>
+      <title>API Tahan Banting ala Stripe: ETag 304, Rate Limit 429, Idempotency &amp; Webhook</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-7-keandalan-produksi</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-7-keandalan-produksi</guid>
+      <pubDate>Fri, 20 Nov 2026 00:00:00 +0700</pubDate>
+      <description>Cara menjaga sistem pembayaran QRIS dan lalu lintas API tetap hemat, aman dari spam, bebas transaksi ganda, dan terverifikasi HMAC.</description>
+    </item>
+    <item>
+      <title>Tiga Celah API Paling Sering Jebol (OWASP API Top 10)</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-6-keamanan-owasp</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-6-keamanan-owasp</guid>
+      <pubDate>Thu, 12 Nov 2026 00:00:00 +0700</pubDate>
+      <description>Membongkar BOLA/IDOR, Broken Function Level Authorization, dan Mass Assignment dengan contoh nyata dari PortSwigger &amp; OWASP 2023.</description>
+    </item>
+    <item>
+      <title>Autentikasi API: X-API-Key, Bearer Token, 401 vs 403 &amp; Refresh Flow</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-4-auth-dan-token</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-4-auth-dan-token</guid>
+      <pubDate>Tue, 03 Nov 2026 00:00:00 +0700</pubDate>
+      <description>Memahami alur login berantai, pemisahan peran (RBAC), perbedaan tegas 401 vs 403, serta mekanisme pembaruan Access Token.</description>
+    </item>
+    <item>
+      <title>Operasi Tulis &amp; Asinkron: POST, 400 vs 422, PATCH vs PUT, dan 202 Accepted</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-3-write-dan-async</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-3-write-dan-async</guid>
+      <pubDate>Wed, 28 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Panduan lengkap memilih metode ubah data, memahami error validasi bisnis RFC 9457, serta menangani proses berat dengan 202 Accepted.</description>
+    </item>
+    <item>
+      <title>Menguasai GET: Field Mask, Filter, Offset vs Cursor Pagination</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-2-get-dan-pagination</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-2-get-dan-pagination</guid>
+      <pubDate>Thu, 22 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Cara mengambil data secara efisien di jaringan seluler Indonesia menggunakan Field Mask, konvensi sort=-price, dan perbedaan Offset vs Cursor Pagination.</description>
+    </item>
+    <item>
+      <title>Anatomi HTTP &amp; REST: Dari Alamat URL hingga JSON dan Status RFC 9457</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-1-anatomi-http</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-1-anatomi-http</guid>
+      <pubDate>Thu, 15 Oct 2026 00:00:00 +0700</pubDate>
+      <description>Memahami alur Client–DNS–TLS–Server, aturan penamaan endpoint kata benda, perbedaan Headers vs Body, serta cara membaca JSON dan Status Code tanpa menghafal.</description>
+    </item>
+    <item>
+      <title>Kontrak OpenAPI, API Sunset 410, dan Misteri CORS Preflight</title>
+      <link>https://lab.massbim.my.id/blog/panduan-bab-5-kontrak-dan-cors</link>
+      <guid isPermaLink="true">https://lab.massbim.my.id/blog/panduan-bab-5-kontrak-dan-cors</guid>
+      <pubDate>Fri, 10 Oct 2025 00:00:00 +0700</pubDate>
+      <description>Mengakhiri kebingungan klasik frontend–backend tentang error 415, header Deprecation, dan mengapa browser menembak OPTIONS sebelum POST.</description>
+    </item>
   </channel>
 </rss>

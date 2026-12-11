@@ -10,7 +10,7 @@
   "title": "Chained Request: Login → Bearer Token",
   "subtitle": "Mendapat access_token dari login lalu menggunakannya untuk membaca /v1/orders.",
   "durationMinutes": 6,
-  "xp": 85,
+  "xp": 20,
   "domainTag": "Autentikasi Kasir POS",
   "scenario": "Langkah 1: Login ke POST /v1/auth/login memakai {\"email\":\"kasir@warung.id\",\"password\":\"kopi2026\"} agar variabel {{token}} otomatis terisi. Langkah 2: Panggil GET /v1/orders dengan header Authorization: Bearer {{token}}.",
   "learningObjectives": [

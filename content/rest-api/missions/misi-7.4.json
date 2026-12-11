@@ -10,7 +10,7 @@
   "title": "Verifikasi Webhook, Anti-Replay & Idempotensi Event",
   "subtitle": "Menolak timestamp kedaluwarsa, memverifikasi signature HMAC, dan menangani duplikat event QRIS.",
   "durationMinutes": 6,
-  "xp": 100,
+  "xp": 30,
   "domainTag": "Fintech QRIS & VA",
   "scenario": "Gateway pembayaran mengirim notifikasi pelunasan QRIS ke POST /v1/webhooks/qris. Request awal membawa X-Webhook-Timestamp kedaluwarsa (1765170000) sehingga ditolak 401. Perbaiki timestamp agar masuk jendela toleransi waktu server simulator (1765180800 ± 300 detik), kirim sekali untuk melihat duplicate: false, lalu kirim ulang event dengan id yang sama persis untuk membuktikan penerima mengabaikan duplikat secara idempoten (duplicate: true).",
   "learningObjectives": [

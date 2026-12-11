@@ -31,9 +31,9 @@ Seluruh studi kasus memakai skenario nyata di ekosistem lokal: **Kasir Warung Di
 - **Free Sandbox & Webhook Simulator:**
   - Eksperimen bebas lintas skema (*UMKM POS*, *QRIS Payment*, *Logistics Resi*) plus simulator pengiriman webhook dan verifikasi `HMAC-SHA256` dengan proteksi *replay* 300 detik.
 - **Knowledge Hub & Blog Interaktif:**
-  - 8 artikel pendamping berformat 3 kolom dengan tombol **"Coba Request Ini di Lab"** (tautan *deep-link* payload `lz-string`), *Quick Concept Check*, glosarium interaktif, dan integrasi **Giscus** (GitHub Discussions) lengkap dengan *fallback* rapi.
-- **Privasi & Penyimpanan Lokal (`massbim_lab_v3`):**
-  - Progres, XP, riwayat 25 request terakhir, dan variabel disimpan lokal di browser serta dapat diekspor/diimpor sebagai berkas cadangan JSON tervalidasi **Zod**.
+  - 8 artikel pendamping berformat 3 kolom dengan tombol **"Coba Request Ini di Lab"** (tautan *deep-link* payload `lz-string`), *Quick Concept Check*, glosarium interaktif, umpan **RSS 2.0** (`/blog/rss.xml`) + **Sitemap XML** lengkap, dan integrasi **Giscus** (GitHub Discussions) lengkap dengan *fallback* rapi.
+- **Privasi, Progres, Pangkat & Streak Lokal (`massbim_lab_v3`):**
+  - Progres, XP skala `10/20/30` (+5 percobaan pertama, setengah XP untuk *Isi Contoh*), pangkat berbasis bab tuntas (**Pendatang**–**Arsitek**), *streak* harian lokal (maks 2 *Streak Freeze*), riwayat 25 request terakhir, dan variabel disimpan lokal di browser serta dapat diekspor/diimpor sebagai berkas cadangan JSON tervalidasi **Zod**.
 - **Dua Karakter Tema Adaptif:**
   - **Daylight Studio** (mode terang) dan **Midnight Lab** (mode gelap): tema mengikuti pengaturan perangkat, dengan tombol pengganti, plus pencarian instan `Ctrl + K`.
 

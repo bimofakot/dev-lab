@@ -10,8 +10,10 @@ export function FoundationLab({
 }: {
   item: CurriculumItem;
   completed: boolean;
-  onComplete: () => void;
+  onComplete: (isFirstTry: boolean) => void;
 }) {
+  const [hasMistake, setHasMistake] = useState(false);
+
   // Flow drill state
   const [flowStep, setFlowStep] = useState(0);
   const [flowQuiz, setFlowQuiz] = useState<number | null>(null);
@@ -85,7 +87,11 @@ export function FoundationLab({
                 type="button"
                 onClick={() => {
                   setFlowQuiz(idx);
-                  if (idx === 1) onComplete();
+                  if (idx === 1) {
+                    onComplete(!hasMistake);
+                  } else {
+                    setHasMistake(true);
+                  }
                 }}
                 className={`rounded-lg border px-3 py-2.5 text-left text-xs font-medium transition-colors ${
                   flowQuiz === idx
@@ -129,10 +135,13 @@ export function FoundationLab({
                     key={opt}
                     type="button"
                     onClick={() => {
+                      if (opt !== q.answer) {
+                        setHasMistake(true);
+                      }
                       const next = { ...namingAnswers, [q.id]: opt };
                       setNamingAnswers(next);
                       if (questions.every((item) => next[item.id] === item.answer)) {
-                        onComplete();
+                        onComplete(!hasMistake);
                       }
                     }}
                     className={`rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
@@ -202,9 +211,12 @@ export function FoundationLab({
                     key={opt.val}
                     type="button"
                     onClick={() => {
+                      if (opt.val !== it.answer) {
+                        setHasMistake(true);
+                      }
                       const next = { ...piiSelected, [it.id]: opt.val };
                       setPiiSelected(next);
-                      if (items.every((x) => next[x.id] === x.answer)) onComplete();
+                      if (items.every((x) => next[x.id] === x.answer)) onComplete(!hasMistake);
                     }}
                     className={`rounded border px-2.5 py-1 text-xs font-medium ${
                       piiSelected[it.id] === opt.val
@@ -253,9 +265,12 @@ export function FoundationLab({
                     key={side}
                     type="button"
                     onClick={() => {
+                      if (side !== it.answer) {
+                        setHasMistake(true);
+                      }
                       const next = { ...envelopeSort, [it.id]: side };
                       setEnvelopeSort(next);
-                      if (items.every((x) => next[x.id] === x.answer)) onComplete();
+                      if (items.every((x) => next[x.id] === x.answer)) onComplete(!hasMistake);
                     }}
                     className={`rounded border px-3 py-1 text-xs font-medium capitalize ${
                       envelopeSort[it.id] === side
@@ -285,6 +300,7 @@ export function FoundationLab({
     const verifyJsonAndIso = () => {
       const check = sanitizeJsonPayload(jsonInput);
       if (!check.ok) {
+        setHasMistake(true);
         setJsonFeedback(`Sintaks JSON masih salah: ${check.error} (periksa kutip ganda dan koma terakhir).`);
         return;
       }
@@ -292,11 +308,12 @@ export function FoundationLab({
       const dateStr = String(obj?.scheduled_at ?? '');
       const isoValid = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(dateStr);
       if (!isoValid) {
+        setHasMistake(true);
         setJsonFeedback('JSON sudah valid, tetapi scheduled_at harus memakai format ISO 8601 lengkap (contoh: 2026-12-08T09:30:00+07:00).');
         return;
       }
       setJsonFeedback('Sempurna! JSON valid dan timestamp mengikuti standar ISO 8601.');
-      onComplete();
+      onComplete(!hasMistake);
     };
 
     return (
@@ -380,9 +397,12 @@ export function FoundationLab({
                   key={opt}
                   type="button"
                   onClick={() => {
+                    if (opt !== c.answer) {
+                      setHasMistake(true);
+                    }
                     const next = { ...statusMatches, [c.id]: opt };
                     setStatusMatches(next);
-                    if (cases.every((x) => next[x.id] === x.answer)) onComplete();
+                    if (cases.every((x) => next[x.id] === x.answer)) onComplete(!hasMistake);
                   }}
                   className={`rounded border px-3 py-1 font-mono text-xs font-semibold ${
                     statusMatches[c.id] === opt

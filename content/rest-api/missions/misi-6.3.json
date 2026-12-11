@@ -10,7 +10,7 @@
   "title": "Mass Assignment & Excessive Data (OWASP API3)",
   "subtitle": "Mencegah klien memanipulasi harga/role melalui payload checkout.",
   "durationMinutes": 5,
-  "xp": 95,
+  "xp": 20,
   "domainTag": "Keamanan E-Commerce",
   "scenario": "Pada /v1/audit/checkout-vulnerable, penyerang bisa menyisipkan \"price\": 0 dan \"role\": \"admin\" di JSON checkout! Bandingkan hasilnya dengan memanggil /v1/audit/checkout-secure menggunakan payload yang sama untuk melihat pertahanan DTO Whitelist.",
   "learningObjectives": [

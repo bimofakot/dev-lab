@@ -7,4 +7,36 @@
   <url><loc>https://lab.massbim.my.id/changelog</loc></url>
   <url><loc>https://lab.massbim.my.id/privacy</loc></url>
   <url><loc>https://lab.massbim.my.id/terms</loc></url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-1-anatomi-http</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-2-get-dan-pagination</loc>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-3-write-dan-async</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-4-auth-dan-token</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-5-kontrak-dan-cors</loc>
+    <lastmod>2025-10-10</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-6-keamanan-owasp</loc>
+    <lastmod>2026-12-04</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-7-keandalan-produksi</loc>
+    <lastmod>2026-12-05</lastmod>
+  </url>
+  <url>
+    <loc>https://lab.massbim.my.id/blog/panduan-bab-8-capstone-debugging</loc>
+    <lastmod>2026-12-08</lastmod>
+  </url>
 </urlset>

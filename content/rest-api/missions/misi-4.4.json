@@ -10,7 +10,7 @@
   "title": "Token Kedaluwarsa & Refresh Token Flow",
   "subtitle": "Memperbarui access_token tanpa memaksa pengguna mengetik ulang password.",
   "durationMinutes": 6,
-  "xp": 90,
+  "xp": 20,
   "domainTag": "Sesi Aplikasi Mobile",
   "scenario": "Permintaan awal memakai token kadaluarsa ms_tok_kasir_expired sehingga server membalas 401 TOKEN_EXPIRED. Tukar refresh_token (\"ms_ref_kasir_2026\") ke POST /v1/auth/refresh untuk mengisi {{token}} baru, lalu panggil ulang GET /v1/orders.",
   "learningObjectives": [
